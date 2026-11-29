@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#F8FAFC" />
     <title>Private Connect</title>
 
     <!-- Tailwind CSS -->
@@ -17,9 +17,6 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- PeerJS Cloud Signaling & WebRTC Wrapper -->
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
     <script>
         tailwind.config = {
             theme: {
@@ -28,14 +25,14 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        canvas: '#f8fafc',
-                        surface: '#ffffff',
-                        ink: '#0f172a',
-                        muted: '#64748b',
-                        line: '#e2e8f0',
-                        indigoBrand: '#4f46e5',
-                        emeraldBrand: '#10b981',
-                        roseBrand: '#ef4444',
+                        canvas: '#F8FAFC',
+                        surface: '#FFFFFF',
+                        ink: '#0F172A',
+                        muted: '#64748B',
+                        line: '#E2E8F0',
+                        tealBrand: '#0D9488',
+                        indigoBrand: '#4F46E5',
+                        roseBrand: '#EF4444',
                     },
                 },
             },
@@ -49,24 +46,24 @@
         }
 
         html, body {
-            background-color: #f8fafc;
-            color: #0f172a;
+            background-color: #F8FAFC;
+            color: #0F172A;
             font-family: 'Inter', sans-serif;
             min-height: 100dvh;
             overflow-x: hidden;
         }
 
         .clean-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.07);
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.06);
         }
 
-        .tactile-btn {
+        .press-btn {
             transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
         }
 
-        .tactile-btn:active:not(:disabled) {
+        .press-btn:active:not(:disabled) {
             transform: scale(0.96);
         }
 
@@ -78,11 +75,11 @@
             width: 5px;
         }
         .chat-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #CBD5E1;
             border-radius: 9999px;
         }
 
-        @keyframes pulseWave {
+        @keyframes pulseRing {
             0%, 100% {
                 transform: scale(1);
                 opacity: 0.75;
@@ -94,7 +91,7 @@
         }
 
         .pulse-ring {
-            animation: pulseWave 2s ease-in-out infinite;
+            animation: pulseRing 2s ease-in-out infinite;
         }
     </style>
 </head>
@@ -103,7 +100,7 @@
     <!-- Top Header -->
     <header class="w-full max-w-md mx-auto flex items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-indigoBrand/10 text-indigoBrand flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-tealBrand/10 text-tealBrand flex items-center justify-center shrink-0">
                 <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <div>
@@ -112,17 +109,17 @@
             </div>
         </div>
 
-        <!-- Global Status Badge -->
+        <!-- Global Signaling / Connection Badge -->
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-line text-xs font-semibold text-muted shrink-0">
-            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-            <span id="statusLabel">Ready</span>
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="statusLabel">Connecting to signaling...</span>
         </div>
     </header>
 
-    <!-- Non-Intrusive Toast Banner (No browser alert() used) -->
+    <!-- Non-Intrusive Toast Banner (Zero browser alert() used) -->
     <div id="toastBanner" class="hidden w-full max-w-md mx-auto mb-4 px-4 py-3 rounded-2xl bg-ink text-white text-xs font-medium flex items-center justify-between gap-3 shadow-lg">
         <div class="flex items-center gap-2">
-            <i id="toastIcon" data-lucide="info" class="w-4 h-4 text-emeraldBrand shrink-0"></i>
+            <i id="toastIcon" data-lucide="info" class="w-4 h-4 text-tealBrand shrink-0"></i>
             <span id="toastText"></span>
         </div>
         <button type="button" onclick="hideToast()" aria-label="Close notice" class="p-1 rounded-lg hover:bg-white/10 text-slate-300">
@@ -130,27 +127,27 @@
         </button>
     </div>
 
-    <!-- Incoming Request Modal Banner (Host Approval Prompt) -->
+    <!-- Incoming Request Modal (Host Approval Card) -->
     <div id="incomingRequestModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="clean-card rounded-3xl w-full max-w-sm p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
             <div class="relative flex items-center justify-center">
-                <div class="absolute w-16 h-16 rounded-full bg-indigoBrand/25 pulse-ring"></div>
-                <div class="relative w-14 h-14 rounded-full bg-indigoBrand text-white flex items-center justify-center shadow-md">
+                <div class="absolute w-16 h-16 rounded-full bg-tealBrand/25 pulse-ring"></div>
+                <div class="relative w-14 h-14 rounded-full bg-tealBrand text-white flex items-center justify-center shadow-md">
                     <i id="incomingModeIcon" data-lucide="phone-incoming" class="w-6 h-6"></i>
                 </div>
             </div>
 
             <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigoBrand">Connection Request</span>
-                <h2 id="incomingRequestTitle" class="text-lg font-extrabold text-ink mt-0.5">Incoming Voice Call Request</h2>
-                <p class="text-xs text-muted mt-1">Your partner wants to connect using your Room PIN.</p>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-tealBrand">Incoming Request</span>
+                <h2 id="incomingRequestTitle" class="text-lg font-extrabold text-ink mt-0.5">Voice Call Request</h2>
+                <p id="incomingRequestSub" class="text-xs text-muted mt-1">Your partner wants to connect to your room.</p>
             </div>
 
             <div class="w-full grid grid-cols-2 gap-3 pt-1">
                 <button
                     type="button"
                     onclick="declineIncomingRequest()"
-                    class="tactile-btn py-3 px-4 rounded-2xl bg-roseBrand hover:bg-red-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm"
+                    class="press-btn py-3 px-4 rounded-2xl bg-roseBrand/10 hover:bg-roseBrand hover:text-white text-roseBrand text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5"
                 >
                     <i data-lucide="x" class="w-4 h-4"></i>
                     <span>Decline</span>
@@ -158,7 +155,7 @@
                 <button
                     type="button"
                     onclick="acceptIncomingRequest()"
-                    class="tactile-btn py-3 px-4 rounded-2xl bg-emeraldBrand hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md shadow-emeraldBrand/20"
+                    class="press-btn py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20"
                 >
                     <i data-lucide="check" class="w-4 h-4"></i>
                     <span>Accept</span>
@@ -167,85 +164,123 @@
         </div>
     </div>
 
-    <!-- Main Container -->
+    <!-- Main Content Container -->
     <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
 
         <!-- =============================================================== -->
-        <!-- VIEW 1: TWO-TAB SETUP CARD (CREATE ROOM / JOIN ROOM)            -->
+        <!-- VIEW 1: SETUP SCREEN (MODE SELECTOR + CREATE / JOIN ROOM)       -->
         <!-- =============================================================== -->
         <section id="setupView" class="clean-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
 
-            <!-- Two-Tab Switcher -->
-            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/70">
-                <button
-                    type="button"
-                    id="tabBtn-create"
-                    onclick="switchSetupTab('create')"
-                    class="tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-ink shadow-sm flex items-center justify-center gap-1.5"
-                >
-                    <i data-lucide="key-round" class="w-4 h-4 text-indigoBrand"></i>
-                    <span>Create Room</span>
-                </button>
+            <!-- Clean Segmented Mode Selector at Top -->
+            <div>
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2">1. Select Mode</span>
+                <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/70">
+                    <button
+                        type="button"
+                        id="modeBtn-chat"
+                        onclick="selectPreferredMode('chat')"
+                        class="press-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-ink shadow-xs flex flex-col items-center justify-center gap-1"
+                    >
+                        <i data-lucide="message-circle" class="w-4 h-4 text-tealBrand"></i>
+                        <span>Chat Only</span>
+                    </button>
 
-                <button
-                    type="button"
-                    id="tabBtn-join"
-                    onclick="switchSetupTab('join')"
-                    class="tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-muted hover:text-ink flex items-center justify-center gap-1.5"
-                >
-                    <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span>Join Room</span>
-                </button>
+                    <button
+                        type="button"
+                        id="modeBtn-voice"
+                        onclick="selectPreferredMode('voice')"
+                        class="press-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1"
+                    >
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                        <span>Voice Call</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="modeBtn-video"
+                        onclick="selectPreferredMode('video')"
+                        class="press-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1"
+                    >
+                        <i data-lucide="video" class="w-4 h-4"></i>
+                        <span>Video Call</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- TAB 1: CREATE ROOM -->
-            <div id="tabPanel-create" class="flex flex-col items-center text-center gap-4 py-2">
-                <div class="w-12 h-12 rounded-2xl bg-indigoBrand/10 text-indigoBrand flex items-center justify-center">
-                    <i data-lucide="lock" class="w-6 h-6"></i>
+            <!-- Option A: Create Room (Host) -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-tealBrand">Host a Room</span>
+                        <h2 class="text-sm font-extrabold text-ink">Create Private PIN</h2>
+                    </div>
+                    <i data-lucide="key-round" class="w-4 h-4 text-tealBrand"></i>
                 </div>
 
-                <div>
-                    <h2 class="text-base font-extrabold text-ink">Your Private Room PIN</h2>
-                    <p class="text-xs text-muted mt-0.5">Share this 4-digit PIN with your partner to connect</p>
+                <!-- Idle Create State -->
+                <div id="createIdleState">
+                    <button
+                        type="button"
+                        id="createRoomBtn"
+                        disabled
+                        onclick="createHostRoom()"
+                        class="press-btn w-full py-3 px-4 rounded-xl bg-tealBrand hover:bg-teal-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Create Room</span>
+                    </button>
                 </div>
 
-                <!-- PIN Box -->
-                <div class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col items-center gap-3">
-                    <div class="flex items-center justify-center gap-3">
-                        <span id="hostPinText" class="font-mono text-4xl font-extrabold tracking-[0.22em] text-ink select-all">
-                            ----
+                <!-- Active PIN Waiting State -->
+                <div id="createWaitingState" class="hidden flex-col items-center text-center gap-2.5 pt-1">
+                    <div class="flex items-center justify-center gap-2.5">
+                        <span id="hostPinDisplay" class="font-mono text-3xl font-extrabold tracking-[0.22em] text-ink select-all">
+                            0000
                         </span>
                         <button
                             type="button"
-                            id="copyPinBtn"
-                            onclick="copyRoomPin()"
-                            class="tactile-btn px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-ink text-xs font-bold flex items-center gap-1.5 shadow-xs"
+                            onclick="copyHostPin()"
+                            class="press-btn px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-ink text-xs font-bold flex items-center gap-1.5 shadow-2xs"
                         >
-                            <i id="copyPinIcon" data-lucide="copy" class="w-3.5 h-3.5 text-indigoBrand"></i>
-                            <span id="copyPinLabel">Copy</span>
+                            <i id="copyPinIcon" data-lucide="copy" class="w-3.5 h-3.5 text-tealBrand"></i>
+                            <span id="copyPinText">Copy PIN</span>
                         </button>
                     </div>
 
-                    <div id="hostWaitingRow" class="flex items-center gap-2 text-xs font-semibold text-indigoBrand">
-                        <span class="w-2 h-2 rounded-full bg-indigoBrand animate-ping"></span>
-                        <span id="hostWaitingStatus">Registering room...</span>
+                    <div class="flex items-center gap-2 text-xs font-semibold text-tealBrand">
+                        <span class="w-2 h-2 rounded-full bg-tealBrand animate-ping"></span>
+                        <span id="hostWaitingText">Waiting for partner to request connection...</span>
                     </div>
-                </div>
 
-                <button
-                    type="button"
-                    onclick="regenerateHostRoom()"
-                    class="text-xs font-semibold text-muted hover:text-ink flex items-center gap-1.5 py-1"
-                >
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span>Generate New PIN</span>
-                </button>
+                    <button
+                        type="button"
+                        onclick="cancelHostRoom()"
+                        class="text-[11px] font-semibold text-muted hover:text-roseBrand underline"
+                    >
+                        Cancel Room
+                    </button>
+                </div>
             </div>
 
-            <!-- TAB 2: JOIN ROOM -->
-            <form id="tabPanel-join" onsubmit="requestToConnect(event)" class="hidden flex-col gap-4 py-1">
-                <div>
-                    <label for="joinPinInput" class="block text-xs font-bold text-ink mb-1.5">Enter 4-Digit Room PIN</label>
+            <!-- Divider -->
+            <div class="flex items-center gap-3 px-2">
+                <div class="h-px flex-1 bg-slate-200"></div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-muted">or</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+
+            <!-- Option B: Join Room (Guest) -->
+            <form onsubmit="sendJoinRequest(event)" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigoBrand">Join Partner</span>
+                        <h2 class="text-sm font-extrabold text-ink">Enter 4-Digit PIN</h2>
+                    </div>
+                    <i data-lucide="log-in" class="w-4 h-4 text-indigoBrand"></i>
+                </div>
+
+                <div class="flex gap-2">
                     <input
                         type="text"
                         id="joinPinInput"
@@ -253,49 +288,22 @@
                         pattern="[0-9]*"
                         maxlength="4"
                         autocomplete="off"
-                        placeholder="e.g. 4829"
-                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigoBrand focus:bg-white focus:outline-none font-mono text-center text-2xl font-extrabold tracking-[0.25em] text-ink placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal"
+                        placeholder="4829"
+                        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-indigoBrand focus:outline-none font-mono text-center text-lg font-extrabold tracking-[0.22em] text-ink placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal"
                     />
+                    <button
+                        type="submit"
+                        id="sendRequestBtn"
+                        disabled
+                        class="press-btn px-4 py-2.5 rounded-xl bg-indigoBrand hover:bg-indigo-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Send Request</span>
+                    </button>
                 </div>
 
-                <!-- Mode Selector Pills -->
-                <div>
-                    <span class="block text-xs font-bold text-ink mb-1.5">Choose Connection Mode</span>
-                    <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/70">
-                        <button
-                            type="button"
-                            id="joinMode-chat"
-                            onclick="selectJoinMode('chat')"
-                            class="tactile-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-ink shadow-xs flex flex-col items-center justify-center gap-1"
-                        >
-                            <i data-lucide="message-circle" class="w-4 h-4 text-indigoBrand"></i>
-                            <span>Chat Only</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            id="joinMode-voice"
-                            onclick="selectJoinMode('voice')"
-                            class="tactile-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1"
-                        >
-                            <i data-lucide="phone" class="w-4 h-4"></i>
-                            <span>Voice Call</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            id="joinMode-video"
-                            onclick="selectJoinMode('video')"
-                            class="tactile-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1"
-                        >
-                            <i data-lucide="video" class="w-4 h-4"></i>
-                            <span>Video Call</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Partner Pending Status Box -->
-                <div id="guestPendingBox" class="hidden px-4 py-3 rounded-2xl bg-indigoBrand/10 border border-indigoBrand/20 text-indigoBrand text-xs font-semibold flex items-center justify-between gap-2">
+                <!-- Guest Pending Approval Banner -->
+                <div id="guestPendingRow" class="hidden px-3 py-2.5 rounded-xl bg-indigoBrand/10 border border-indigoBrand/20 text-indigoBrand text-xs font-semibold flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-indigoBrand animate-ping shrink-0"></span>
                         <span>Waiting for host to accept...</span>
@@ -304,124 +312,115 @@
                         Cancel
                     </button>
                 </div>
-
-                <button
-                    type="submit"
-                    id="requestConnectBtn"
-                    class="tactile-btn w-full py-3.5 px-5 rounded-2xl bg-indigoBrand hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigoBrand/20 flex items-center justify-center gap-2"
-                >
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                    <span>Request to Connect</span>
-                </button>
             </form>
 
         </section>
 
         <!-- =============================================================== -->
-        <!-- VIEW 2: ACTIVE SESSION (CHAT / VOICE / VIDEO)                   -->
+        <!-- VIEW 2: ACTIVE SESSION (CHAT ONLY / VOICE CALL / VIDEO CALL)    -->
         <!-- =============================================================== -->
         <section id="sessionView" class="hidden flex-col gap-3.5 flex-1">
 
-            <!-- Session Top Info Bar -->
+            <!-- Active Session Top Bar -->
             <div class="clean-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-emeraldBrand shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span class="text-xs font-medium text-muted">PIN:</span>
                     <span id="activePinBadge" class="font-mono text-sm font-extrabold tracking-widest text-ink">----</span>
-                    <span id="sessionTimer" class="font-mono text-[11px] font-semibold text-muted bg-slate-100 px-2 py-0.5 rounded-full ml-1">00:00</span>
+                    <span id="callTimerBadge" class="hidden font-mono text-[11px] font-bold text-muted bg-slate-100 px-2 py-0.5 rounded-full ml-1">00:00</span>
                 </div>
 
-                <!-- One-Tap Mode Upgrades (Visible in Chat Only mode) -->
-                <div id="chatUpgradeBar" class="flex items-center gap-1.5">
+                <!-- Mid-Session Upgrade Buttons (Shown in Chat Only mode) -->
+                <div id="upgradeControls" class="flex items-center gap-1.5">
                     <button
                         type="button"
-                        onclick="upgradeActiveSession('voice')"
-                        class="tactile-btn px-2.5 py-1.5 rounded-xl bg-emeraldBrand/10 hover:bg-emeraldBrand/15 text-emeraldBrand text-xs font-bold flex items-center gap-1"
+                        onclick="upgradeSessionToCall('voice')"
+                        class="press-btn px-2.5 py-1.5 rounded-xl bg-tealBrand/10 hover:bg-tealBrand/15 text-tealBrand text-xs font-bold flex items-center gap-1"
                     >
                         <i data-lucide="phone" class="w-3.5 h-3.5"></i>
-                        <span>Switch to Voice</span>
+                        <span>Voice</span>
                     </button>
                     <button
                         type="button"
-                        onclick="upgradeActiveSession('video')"
-                        class="tactile-btn px-2.5 py-1.5 rounded-xl bg-indigoBrand/10 hover:bg-indigoBrand/15 text-indigoBrand text-xs font-bold flex items-center gap-1"
+                        onclick="upgradeSessionToCall('video')"
+                        class="press-btn px-2.5 py-1.5 rounded-xl bg-indigoBrand/10 hover:bg-indigoBrand/15 text-indigoBrand text-xs font-bold flex items-center gap-1"
                     >
                         <i data-lucide="video" class="w-3.5 h-3.5"></i>
-                        <span>Switch to Video</span>
+                        <span>Video</span>
                     </button>
                 </div>
             </div>
 
             <!-- MEDIA CALL CARD (Voice Call & Video Call) -->
-            <div id="mediaCallCard" class="hidden clean-card rounded-3xl p-3 flex flex-col gap-3">
+            <div id="mediaStageCard" class="hidden clean-card rounded-3xl p-3 flex flex-col gap-3">
                 <div class="relative w-full aspect-[4/3] sm:aspect-video rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
 
                     <!-- Remote Video Feed -->
                     <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
                     <!-- Voice-Only / Connecting Fallback Stage -->
-                    <div id="voiceFallbackStage" class="flex flex-col items-center justify-center text-center p-5 gap-2.5">
+                    <div id="voiceStageFallback" class="flex flex-col items-center justify-center text-center p-5 gap-2.5">
                         <div class="relative flex items-center justify-center">
-                            <div class="absolute w-16 h-16 rounded-full bg-emeraldBrand/25 pulse-ring"></div>
-                            <div class="relative w-14 h-14 rounded-full bg-slate-800 border border-slate-700 text-emeraldBrand flex items-center justify-center">
+                            <div class="absolute w-16 h-16 rounded-full bg-tealBrand/25 pulse-ring"></div>
+                            <div class="relative w-14 h-14 rounded-full bg-slate-800 border border-slate-700 text-tealBrand flex items-center justify-center">
                                 <i id="stageIcon" data-lucide="phone" class="w-6 h-6"></i>
                             </div>
                         </div>
                         <div>
                             <p id="stageTitle" class="text-sm font-bold text-white">Voice Call Active</p>
-                            <p id="stageSubtitle" class="text-[11px] text-slate-400 mt-0.5">Earpiece mode active</p>
+                            <p id="stageSubtitle" class="text-[11px] text-slate-400 mt-0.5">Earpiece Mode active</p>
                         </div>
                     </div>
 
                     <!-- Local Self PiP Preview -->
-                    <div id="localPipContainer" class="hidden absolute bottom-3 right-3 w-24 sm:w-28 aspect-[3/4] sm:aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-lg bg-black">
+                    <div id="localPipBox" class="hidden absolute bottom-3 right-3 w-24 sm:w-28 aspect-[3/4] sm:aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-lg bg-black">
                         <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover mirror-video"></video>
                     </div>
 
-                    <!-- Explicit Remote Audio Element for Reliable Mobile Playback & Sink Routing -->
+                    <!-- Explicit Remote Audio Element for Reliable Mobile Output & Earpiece/Speaker Routing -->
                     <audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
                 </div>
 
-                <!-- Call Control Buttons Grid -->
+                <!-- Call Controls Bar -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-                    <!-- Mute / Unmute Mic -->
+                    <!-- Mute Mic -->
                     <button
                         type="button"
-                        id="muteMicBtn"
-                        onclick="toggleMuteMic()"
-                        class="tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
+                        id="muteBtn"
+                        onclick="toggleMute()"
+                        class="press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                        <i id="muteMicIcon" data-lucide="mic" class="w-4 h-4 text-emeraldBrand shrink-0"></i>
-                        <span id="muteMicText" class="truncate">Mute</span>
+                        <i id="muteIcon" data-lucide="mic" class="w-4 h-4 text-tealBrand shrink-0"></i>
+                        <span id="muteLabel" class="truncate">Mute Mic</span>
                     </button>
 
-                    <!-- Speaker ON/OFF (Earpiece vs Loudspeaker) -->
+                    <!-- Speaker ON / OFF (Earpiece Mode vs Loudspeaker) -->
                     <button
                         type="button"
                         id="speakerBtn"
-                        onclick="toggleSpeakerOutput()"
-                        class="tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
+                        onclick="toggleSpeakerMode()"
+                        class="press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                     >
                         <i id="speakerIcon" data-lucide="volume-1" class="w-4 h-4 text-muted shrink-0"></i>
-                        <span id="speakerText" class="truncate">Speaker: OFF</span>
+                        <span id="speakerLabel" class="truncate">Speaker: OFF</span>
                     </button>
 
-                    <!-- Camera On/Off -->
+                    <!-- Cam Off / On -->
                     <button
                         type="button"
-                        id="cameraToggleBtn"
-                        onclick="toggleVideoCamera()"
-                        class="tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
+                        id="camBtn"
+                        onclick="toggleCamera()"
+                        class="press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                        <i id="cameraToggleIcon" data-lucide="video-off" class="w-4 h-4 text-muted shrink-0"></i>
-                        <span id="cameraToggleText" class="truncate">Camera Off</span>
+                        <i id="camIcon" data-lucide="video-off" class="w-4 h-4 text-muted shrink-0"></i>
+                        <span id="camLabel" class="truncate">Cam Off</span>
                     </button>
 
-                    <!-- End Session & Clear -->
+                    <!-- End & Clear -->
                     <button
                         type="button"
-                        onclick="endSessionAndClear(true)"
-                        class="tactile-btn py-2.5 px-2.5 rounded-2xl bg-roseBrand hover:bg-red-600 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5"
+                        onclick="endAndClearSession(true)"
+                        class="press-btn py-2.5 px-2.5 rounded-2xl bg-roseBrand hover:bg-red-600 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5"
                     >
                         <i data-lucide="phone-off" class="w-4 h-4 shrink-0"></i>
                         <span class="truncate">End &amp; Clear</span>
@@ -429,56 +428,56 @@
                 </div>
             </div>
 
-            <!-- EPHEMERAL MESSAGE FEED CARD -->
-            <div class="clean-card rounded-3xl p-4 flex flex-col gap-3 flex-1 min-h-[320px]">
+            <!-- EPHEMERAL CHAT / LIVE NOTE CARD -->
+            <div class="clean-card rounded-3xl p-4 flex flex-col gap-3 flex-1 min-h-[300px]">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-xs font-bold text-ink flex items-center gap-1.5">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-indigoBrand"></i>
-                        <span>Ephemeral Messages</span>
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-tealBrand"></i>
+                        <span id="chatHeaderTitle">Private Chat</span>
                     </span>
-                    <span id="typingBadge" class="hidden text-[11px] font-semibold text-indigoBrand animate-pulse">
+                    <span id="typingIndicator" class="hidden text-[11px] font-semibold text-indigoBrand animate-pulse">
                         Partner is typing...
                     </span>
                 </div>
 
-                <!-- Scrollable Messages Container -->
-                <div id="messageFeed" class="chat-scroll flex-1 min-h-[200px] max-h-[50dvh] overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5 flex flex-col gap-2.5">
-                    <div id="emptyFeedPlaceholder" class="my-auto text-center px-4 py-6 flex flex-col items-center gap-1.5">
+                <!-- Scrollable Ephemeral Message List -->
+                <div id="messageList" class="chat-scroll flex-1 min-h-[190px] max-h-[50dvh] overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5 flex flex-col gap-2.5">
+                    <div id="emptyChatState" class="my-auto text-center px-4 py-6 flex flex-col items-center gap-1.5">
                         <i data-lucide="message-square-dashed" class="w-6 h-6 text-slate-300"></i>
-                        <p class="text-xs font-semibold text-muted">Private session active</p>
-                        <p class="text-[11px] text-slate-400">Messages exist only in memory and are wiped when you end the session.</p>
+                        <p class="text-xs font-semibold text-muted">Zero-storage session active</p>
+                        <p class="text-[11px] text-slate-400">All messages stay only in memory and vanish when you end the session.</p>
                     </div>
                 </div>
 
-                <!-- Send Message Form -->
-                <form onsubmit="sendTextMessage(event)" class="flex items-center gap-2">
+                <!-- Message Input Form -->
+                <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2">
                     <input
                         type="text"
-                        id="messageInput"
-                        oninput="notifyTyping()"
+                        id="chatInput"
+                        oninput="broadcastTyping()"
                         autocomplete="off"
                         placeholder="Type a private message..."
                         class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigoBrand focus:bg-white focus:outline-none text-xs sm:text-sm text-ink"
                     />
                     <button
                         type="submit"
-                        aria-label="Send"
-                        class="tactile-btn px-4 py-3 rounded-2xl bg-ink hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0"
+                        aria-label="Send message"
+                        class="press-btn px-4 py-3 rounded-2xl bg-ink hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0"
                     >
                         <i data-lucide="send" class="w-4 h-4"></i>
                         <span>Send</span>
                     </button>
                 </form>
 
-                <!-- Bottom End Session & Clear Button (Shown in Chat Only mode) -->
+                <!-- End & Clear Button for Chat Only Mode -->
                 <button
                     type="button"
-                    id="chatEndClearBtn"
-                    onclick="endSessionAndClear(true)"
-                    class="tactile-btn w-full py-2.5 rounded-2xl bg-roseBrand/10 hover:bg-roseBrand hover:text-white text-roseBrand text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                    id="chatOnlyEndBtn"
+                    onclick="endAndClearSession(true)"
+                    class="press-btn w-full py-2.5 rounded-2xl bg-roseBrand/10 hover:bg-roseBrand hover:text-white text-roseBrand text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                 >
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>End Session &amp; Clear</span>
+                    <span>End &amp; Clear</span>
                 </button>
             </div>
 
@@ -486,23 +485,93 @@
 
     </main>
 
-    <!-- Footer -->
+    <!-- Subtle Privacy Footer -->
     <footer class="w-full max-w-md mx-auto mt-5 text-center text-[11px] text-muted">
-        Encrypted WebRTC &bull; Zero storage, cookies, or history
+        Direct encrypted WebRTC &bull; Zero storage, cookies, or history
     </footer>
 
     <script>
         lucide.createIcons();
 
         // =========================================================================
-        // EPHEMERAL STATE (IN-MEMORY ONLY — NO STORAGE APIs USED)
+        // 1. SEQUENTIAL MULTI-CDN PEERJS LOADER (4s TIMEOUT PER CDN)
+        // =========================================================================
+        const PEERJS_CDNS = [
+            'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+            'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+        ];
+
+        function loadScriptWithTimeout(url, timeoutMs = 4000) {
+            return new Promise((resolve, reject) => {
+                if (typeof window.Peer !== 'undefined') {
+                    resolve();
+                    return;
+                }
+
+                const script = document.createElement('script');
+                script.src = url;
+                script.async = true;
+
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        script.remove();
+                        reject(new Error(`Timeout loading ${url}`));
+                    }
+                }, timeoutMs);
+
+                script.onload = () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        if (typeof window.Peer !== 'undefined') {
+                            resolve();
+                        } else {
+                            reject(new Error(`Peer global missing after ${url}`));
+                        }
+                    }
+                };
+
+                script.onerror = () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        script.remove();
+                        reject(new Error(`Failed loading ${url}`));
+                    }
+                };
+
+                document.head.appendChild(script);
+            });
+        }
+
+        async function ensurePeerJsLoaded() {
+            if (typeof window.Peer !== 'undefined') return true;
+
+            setGlobalStatus('signaling', 'Connecting to signaling...');
+            for (const cdnUrl of PEERJS_CDNS) {
+                try {
+                    await loadScriptWithTimeout(cdnUrl, 4000);
+                    return true;
+                } catch (err) {
+                    console.warn(err.message);
+                }
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 2. CLEAN PEERJS CONFIG & EPHEMERAL STATE (IN-MEMORY ONLY)
         // =========================================================================
         const PEER_CONFIG = {
             debug: 1,
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' }
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
                 ]
             }
         };
@@ -513,39 +582,36 @@
         let localStream = null;
         let remoteStream = null;
 
-        // Audio routing nodes (Web Audio GainNode + sinkId earpiece/speaker control)
+        // Audio routing pipeline (Web Audio GainNode + setSinkId Earpiece/Loudspeaker)
         let audioRoutingCtx = null;
         let remoteGainNode = null;
-        let remoteAudioDestNode = null;
+        let remoteDestNode = null;
         let isSpeakerOn = false;
 
-        // Chime interval while host approval modal is ringing
-        let ringtoneInterval = null;
-        let ringtoneCtx = null;
+        // Chime interval while host incoming request modal is active
+        let ringInterval = null;
+        let ringCtx = null;
 
-        // Setup & Session state
-        let activeSetupTab = 'create'; // 'create' | 'join'
-        let selectedJoinMode = 'chat'; // 'chat' | 'voice' | 'video'
-        let pendingIncomingConn = null;
-        let pendingIncomingMode = 'chat';
-
-        let hostPin = '';
-        let activeSessionPin = '';
-        let activeMode = 'chat'; // 'chat' | 'voice' | 'video'
+        // App state
+        let selectedMode = 'chat'; // 'chat' | 'voice' | 'video'
+        let hostRoomPin = '';
+        let activePin = '';
+        let activeSessionMode = 'chat';
         let partnerPeerId = '';
-        let isHostRole = false;
+        let pendingGuestConn = null;
+        let pendingGuestMode = 'chat';
 
         let isMicMuted = false;
         let isCameraOn = false;
 
-        let typingCooldown = false;
-        let typingClearTimer = null;
+        let typingThrottle = false;
+        let typingHideTimer = null;
 
-        let sessionTimerInterval = null;
-        let sessionSeconds = 0;
+        let callTimerInterval = null;
+        let callSeconds = 0;
 
         // =========================================================================
-        // TOAST & STATUS HELPERS
+        // UI & STATUS HELPERS
         // =========================================================================
         function showToast(message, isError = false) {
             const banner = document.getElementById('toastBanner');
@@ -554,7 +620,7 @@
 
             text.textContent = message;
             icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
-            icon.className = isError ? 'w-4 h-4 text-roseBrand shrink-0' : 'w-4 h-4 text-emeraldBrand shrink-0';
+            icon.className = isError ? 'w-4 h-4 text-roseBrand shrink-0' : 'w-4 h-4 text-tealBrand shrink-0';
             banner.classList.remove('hidden');
             lucide.createIcons();
         }
@@ -570,325 +636,320 @@
 
             dot.className = 'w-2 h-2 rounded-full ';
             if (state === 'live') {
-                dot.className += 'bg-emeraldBrand';
-                text.className = 'text-emeraldBrand font-bold';
-            } else if (state === 'waiting') {
-                dot.className += 'bg-amber-500 animate-ping';
+                dot.className += 'bg-emerald-500';
+                text.className = 'text-emerald-600 font-bold';
+            } else if (state === 'signaling') {
+                dot.className += 'bg-amber-400 animate-ping';
                 text.className = 'text-amber-600 font-semibold';
             } else {
-                dot.className += 'bg-slate-300';
-                text.className = 'text-muted font-semibold';
+                dot.className += 'bg-tealBrand';
+                text.className = 'text-ink font-semibold';
             }
         }
 
-        // =========================================================================
-        // GENTLE WEB AUDIO API RINGTONE CHIME (FOR INCOMING REQUEST)
-        // =========================================================================
-        function startRingtoneChime() {
-            stopRingtoneChime();
-            const playChimeOnce = () => {
-                try {
-                    const Ctx = window.AudioContext || window.webkitAudioContext;
-                    if (!ringtoneCtx) ringtoneCtx = new Ctx();
-                    if (ringtoneCtx.state === 'suspended') ringtoneCtx.resume();
-
-                    const now = ringtoneCtx.currentTime;
-                    const osc1 = ringtoneCtx.createOscillator();
-                    const osc2 = ringtoneCtx.createOscillator();
-                    const gain = ringtoneCtx.createGain();
-
-                    osc1.type = 'sine';
-                    osc2.type = 'sine';
-                    osc1.frequency.setValueAtTime(587.33, now);       // D5
-                    osc1.frequency.setValueAtTime(880.00, now + 0.18); // A5
-                    osc2.frequency.setValueAtTime(739.99, now);       // F#5
-                    osc2.frequency.setValueAtTime(1108.73, now + 0.18); // C#6
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-
-                    osc1.connect(gain);
-                    osc2.connect(gain);
-                    gain.connect(ringtoneCtx.destination);
-
-                    osc1.start(now);
-                    osc2.start(now);
-                    osc1.stop(now + 0.56);
-                    osc2.stop(now + 0.56);
-                } catch (_) {}
-            };
-
-            playChimeOnce();
-            ringtoneInterval = setInterval(playChimeOnce, 2200);
+        function setSetupButtonsEnabled(enabled) {
+            document.getElementById('createRoomBtn').disabled = !enabled;
+            document.getElementById('sendRequestBtn').disabled = !enabled;
         }
 
-        function stopRingtoneChime() {
-            if (ringtoneInterval) {
-                clearInterval(ringtoneInterval);
-                ringtoneInterval = null;
-            }
-        }
-
-        // =========================================================================
-        // SETUP TABS & MODE SELECTION
-        // =========================================================================
-        function switchSetupTab(tab) {
-            activeSetupTab = tab;
-            const btnCreate = document.getElementById('tabBtn-create');
-            const btnJoin = document.getElementById('tabBtn-join');
-            const panelCreate = document.getElementById('tabPanel-create');
-            const panelJoin = document.getElementById('tabPanel-join');
-
-            if (tab === 'create') {
-                btnCreate.className = 'tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-ink shadow-sm flex items-center justify-center gap-1.5';
-                btnJoin.className = 'tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-muted hover:text-ink flex items-center justify-center gap-1.5';
-                panelCreate.classList.remove('hidden');
-                panelJoin.classList.add('hidden');
-                panelJoin.classList.remove('flex');
-
-                if (!peer && !activeSessionPin) {
-                    initHostRoom();
-                }
-            } else {
-                btnJoin.className = 'tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-ink shadow-sm flex items-center justify-center gap-1.5';
-                btnCreate.className = 'tactile-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-muted hover:text-ink flex items-center justify-center gap-1.5';
-                panelJoin.classList.remove('hidden');
-                panelJoin.classList.add('flex');
-                panelCreate.classList.add('hidden');
-
-                // Destroy idle host peer if switching to Join tab before connecting
-                if (peer && !activeSessionPin) {
-                    try { peer.destroy(); } catch (_) {}
-                    peer = null;
-                    hostPin = '';
-                    setGlobalStatus('idle', 'Ready');
-                }
-            }
-        }
-
-        function selectJoinMode(mode) {
-            selectedJoinMode = mode;
+        function selectPreferredMode(mode) {
+            selectedMode = mode;
             ['chat', 'voice', 'video'].forEach((m) => {
-                const btn = document.getElementById(`joinMode-${m}`);
+                const btn = document.getElementById(`modeBtn-${m}`);
                 if (m === mode) {
-                    btn.className = 'tactile-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-ink shadow-xs flex flex-col items-center justify-center gap-1';
+                    btn.className = 'press-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-ink shadow-xs flex flex-col items-center justify-center gap-1';
                 } else {
-                    btn.className = 'tactile-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1';
+                    btn.className = 'press-btn py-2.5 px-2 rounded-xl text-xs font-bold text-muted hover:text-ink flex flex-col items-center justify-center gap-1';
                 }
             });
         }
 
         // =========================================================================
-        // TAB 1: HOST ROOM INITIALIZATION & INCOMING REQUEST APPROVAL
+        // GENTLE WEB AUDIO API CHIME FOR INCOMING HOST REQUEST
         // =========================================================================
-        function initHostRoom() {
+        function startIncomingChime() {
+            stopIncomingChime();
+            const playTone = () => {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!ringCtx) ringCtx = new Ctx();
+                    if (ringCtx.state === 'suspended') ringCtx.resume();
+
+                    const now = ringCtx.currentTime;
+                    const oscA = ringCtx.createOscillator();
+                    const oscB = ringCtx.createOscillator();
+                    const gain = ringCtx.createGain();
+
+                    oscA.type = 'sine';
+                    oscB.type = 'sine';
+                    oscA.frequency.setValueAtTime(523.25, now);       // C5
+                    oscA.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    oscB.frequency.setValueAtTime(659.25, now);       // E5
+                    oscB.frequency.setValueAtTime(1046.50, now + 0.16); // C6
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+
+                    oscA.connect(gain);
+                    oscB.connect(gain);
+                    gain.connect(ringCtx.destination);
+
+                    oscA.start(now);
+                    oscB.start(now);
+                    oscA.stop(now + 0.54);
+                    oscB.stop(now + 0.54);
+                } catch (_) {}
+            };
+
+            playTone();
+            ringInterval = setInterval(playTone, 2200);
+        }
+
+        function stopIncomingChime() {
+            if (ringInterval) {
+                clearInterval(ringInterval);
+                ringInterval = null;
+            }
+        }
+
+        // =========================================================================
+        // 3. HOST FLOW: CREATE ROOM & ACCEPT / DECLINE MODAL
+        // =========================================================================
+        async function createHostRoom(retryAttempt = 0) {
+            hideToast();
+            const loaded = await ensurePeerJsLoaded();
+            if (!loaded) {
+                setGlobalStatus('signaling', 'Signaling unreachable');
+                showToast('Could not load signaling library. Check your network and reload.', true);
+                return;
+            }
+
             if (peer) {
                 try { peer.destroy(); } catch (_) {}
                 peer = null;
             }
 
-            isHostRole = true;
             const pin = String(Math.floor(1000 + Math.random() * 9000));
-            hostPin = pin;
-            const peerId = `pconnect-${pin}`;
+            hostRoomPin = pin;
+            const peerId = `privconn-${pin}`;
 
-            document.getElementById('hostPinText').textContent = pin;
-            document.getElementById('hostWaitingStatus').textContent = 'Registering room...';
-            setGlobalStatus('waiting', 'Registering...');
+            setGlobalStatus('signaling', 'Creating room...');
+            document.getElementById('createRoomBtn').disabled = true;
 
             try {
-                peer = new Peer(peerId, PEER_OPTIONS);
+                peer = new Peer(peerId, PEER_CONFIG);
             } catch (err) {
-                showToast('Unable to initialize peer service. Check internet.', true);
+                document.getElementById('createRoomBtn').disabled = false;
+                setGlobalStatus('ready', 'Ready');
+                showToast('Failed to initialize room. Please try again.', true);
                 return;
             }
 
             peer.on('open', () => {
-                document.getElementById('hostWaitingStatus').textContent = 'Waiting for partner to request connection...';
-                setGlobalStatus('waiting', 'Waiting');
+                document.getElementById('createRoomBtn').disabled = false;
+                document.getElementById('createIdleState').classList.add('hidden');
+                document.getElementById('createWaitingState').classList.remove('hidden');
+                document.getElementById('createWaitingState').classList.add('flex');
+                document.getElementById('hostPinDisplay').textContent = pin;
+                document.getElementById('hostWaitingText').textContent = 'Waiting for partner to request connection...';
+                setGlobalStatus('ready', 'Room Ready');
             });
 
-            // Listen for partner's DataConnection & join-request
             peer.on('connection', (conn) => {
                 conn.on('data', (payload) => {
                     if (!payload || typeof payload !== 'object') return;
 
-                    if (payload.type === 'join-request') {
-                        // If already in a session or another request is ringing, decline extra requests
-                        if (activeSessionPin || pendingIncomingConn) {
-                            try { conn.send({ type: 'join-declined' }); } catch (_) {}
+                    if (payload.type === 'join_request') {
+                        if (activePin || pendingGuestConn) {
+                            try { conn.send({ type: 'join_declined' }); } catch (_) {}
                             return;
                         }
-
-                        pendingIncomingConn = conn;
-                        pendingIncomingMode = payload.mode || 'chat';
-                        showIncomingRequestPrompt(pendingIncomingMode);
+                        pendingGuestConn = conn;
+                        pendingGuestMode = payload.mode || 'chat';
+                        openIncomingRequestModal(pendingGuestMode);
                     }
                 });
 
                 conn.on('close', () => {
-                    if (pendingIncomingConn === conn) {
-                        hideIncomingRequestPrompt();
-                        pendingIncomingConn = null;
+                    if (pendingGuestConn === conn) {
+                        closeIncomingRequestModal();
+                        pendingGuestConn = null;
                     }
                 });
             });
 
-            // Listen for incoming WebRTC media calls (after approval or mid-chat upgrade)
+            // Handle incoming WebRTC Media Call (after approval or mid-session upgrade)
             peer.on('call', async (incomingCall) => {
-                if (!activeSessionPin) {
+                if (!activePin) {
                     incomingCall.close();
                     return;
                 }
 
                 mediaConn = incomingCall;
-                const callMode = (incomingCall.metadata && incomingCall.metadata.mode) || 'voice';
+                const requestedCallMode = (incomingCall.metadata && incomingCall.metadata.mode) || 'voice';
 
                 if (!localStream) {
                     try {
-                        localStream = await requestMediaStream(callMode === 'video');
+                        localStream = await acquireLocalMedia(requestedCallMode === 'video');
                         isMicMuted = false;
-                        isCameraOn = callMode === 'video';
+                        isCameraOn = requestedCallMode === 'video';
                     } catch (err) {
-                        showToast('Microphone/camera permission required for call.', true);
+                        showToast(err.message, true);
                         incomingCall.close();
                         return;
                     }
                 }
 
-                activateMediaCallUI(callMode);
+                activateMediaCallUI(requestedCallMode);
                 incomingCall.answer(localStream);
-                bindMediaStreamHandlers(incomingCall);
+                bindMediaConnectionHandlers(incomingCall);
+            });
+
+            peer.on('disconnected', () => {
+                if (peer && !peer.destroyed && retryAttempt < 2) {
+                    try { peer.reconnect(); } catch (_) {}
+                }
             });
 
             peer.on('error', (err) => {
-                console.error('Host Peer error:', err);
-                if (err.type === 'unavailable-id') {
-                    initHostRoom();
-                } else if (!activeSessionPin) {
-                    setGlobalStatus('idle', 'Offline');
-                    showToast('Connection error (' + err.type + '). Tap Generate New PIN.', true);
+                console.warn('Host Peer error:', err);
+                if (err.type === 'unavailable-id' && retryAttempt < 3) {
+                    createHostRoom(retryAttempt + 1);
+                } else if (!activePin) {
+                    cancelHostRoom();
+                    showToast('Signaling error (' + err.type + '). Tap Create Room again.', true);
                 }
             });
         }
 
-        function regenerateHostRoom() {
-            hideToast();
-            initHostRoom();
+        function cancelHostRoom() {
+            closeIncomingRequestModal();
+            pendingGuestConn = null;
+            hostRoomPin = '';
+
+            if (peer) {
+                try { peer.destroy(); } catch (_) {}
+                peer = null;
+            }
+
+            document.getElementById('createWaitingState').classList.add('hidden');
+            document.getElementById('createWaitingState').classList.remove('flex');
+            document.getElementById('createIdleState').classList.remove('hidden');
+            document.getElementById('createRoomBtn').disabled = false;
+            setGlobalStatus('ready', 'Ready');
         }
 
-        function copyRoomPin() {
-            const pin = document.getElementById('hostPinText').textContent.trim();
+        function copyHostPin() {
+            const pin = document.getElementById('hostPinDisplay').textContent.trim();
             if (!/^\d{4}$/.test(pin)) return;
 
             const markCopied = () => {
-                document.getElementById('copyPinLabel').textContent = 'Copied';
+                document.getElementById('copyPinText').textContent = 'Copied';
                 document.getElementById('copyPinIcon').setAttribute('data-lucide', 'check');
                 lucide.createIcons();
                 setTimeout(() => {
-                    document.getElementById('copyPinLabel').textContent = 'Copy';
+                    document.getElementById('copyPinText').textContent = 'Copy PIN';
                     document.getElementById('copyPinIcon').setAttribute('data-lucide', 'copy');
                     lucide.createIcons();
                 }, 1800);
             };
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(pin).then(markCopied).catch(() => fallbackCopy(pin, markCopied));
+                navigator.clipboard.writeText(pin).then(markCopied).catch(() => fallbackCopyText(pin, markCopied));
             } else {
-                fallbackCopy(pin, markCopied);
+                fallbackCopyText(pin, markCopied);
             }
         }
 
-        function fallbackCopy(text, done) {
+        function fallbackCopyText(text, callback) {
             const ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             try {
                 document.execCommand('copy');
-                if (done) done();
+                if (callback) callback();
             } catch (_) {}
             document.body.removeChild(ta);
         }
 
-        function showIncomingRequestPrompt(mode) {
+        function openIncomingRequestModal(mode) {
             const modal = document.getElementById('incomingRequestModal');
             const title = document.getElementById('incomingRequestTitle');
             const icon = document.getElementById('incomingModeIcon');
 
             if (mode === 'video') {
-                title.textContent = 'Incoming Video Call Request';
+                title.textContent = 'Video Call Request';
                 icon.setAttribute('data-lucide', 'video');
             } else if (mode === 'voice') {
-                title.textContent = 'Incoming Voice Call Request';
+                title.textContent = 'Voice Call Request';
                 icon.setAttribute('data-lucide', 'phone-incoming');
             } else {
-                title.textContent = 'Incoming Chat Request';
+                title.textContent = 'Chat Only Request';
                 icon.setAttribute('data-lucide', 'message-circle');
             }
 
             modal.classList.remove('hidden');
             lucide.createIcons();
-            startRingtoneChime();
+            startIncomingChime();
         }
 
-        function hideIncomingRequestPrompt() {
-            stopRingtoneChime();
+        function closeIncomingRequestModal() {
+            stopIncomingChime();
             document.getElementById('incomingRequestModal').classList.add('hidden');
         }
 
         function declineIncomingRequest() {
-            hideIncomingRequestPrompt();
-            if (pendingIncomingConn) {
+            closeIncomingRequestModal();
+            if (pendingGuestConn) {
                 try {
-                    pendingIncomingConn.send({ type: 'join-declined' });
+                    pendingGuestConn.send({ type: 'join_declined' });
                     setTimeout(() => {
-                        try { pendingIncomingConn.close(); } catch (_) {}
+                        try { pendingGuestConn.close(); } catch (_) {}
                     }, 150);
                 } catch (_) {}
-                pendingIncomingConn = null;
+                pendingGuestConn = null;
             }
-            showToast('Connection request declined.');
+            showToast('Request declined.');
         }
 
         async function acceptIncomingRequest() {
-            hideIncomingRequestPrompt();
-            if (!pendingIncomingConn) return;
+            closeIncomingRequestModal();
+            if (!pendingGuestConn) return;
 
-            const approvedConn = pendingIncomingConn;
-            const approvedMode = pendingIncomingMode;
-            pendingIncomingConn = null;
+            const approvedConn = pendingGuestConn;
+            const approvedMode = pendingGuestMode;
+            pendingGuestConn = null;
 
-            // Acquire media on host side BEFORE signaling acceptance if voice/video
+            // Acquire mic/camera ONLY if Voice Call or Video Call was requested
             if (approvedMode === 'voice' || approvedMode === 'video') {
                 try {
-                    localStream = await requestMediaStream(approvedMode === 'video');
+                    localStream = await acquireLocalMedia(approvedMode === 'video');
                     isMicMuted = false;
                     isCameraOn = approvedMode === 'video';
                 } catch (err) {
-                    try { approvedConn.send({ type: 'join-declined' }); } catch (_) {}
+                    try { approvedConn.send({ type: 'join_declined' }); } catch (_) {}
                     showToast(err.message, true);
                     return;
                 }
             }
 
-            activeSessionPin = hostPin;
+            activePin = hostRoomPin;
             partnerPeerId = approvedConn.peer;
             bindActiveDataChannel(approvedConn);
 
-            // Notify guest that host accepted
             try {
-                approvedConn.send({ type: 'join-accepted', mode: approvedMode });
+                approvedConn.send({ type: 'join_accepted', mode: approvedMode });
             } catch (_) {}
 
-            enterActiveSessionView(activeSessionPin, approvedMode);
+            enterActiveSession(activePin, approvedMode);
         }
 
         // =========================================================================
-        // TAB 2: PARTNER JOIN REQUEST FLOW
+        // 4. GUEST FLOW: SEND JOIN REQUEST
         // =========================================================================
-        function requestToConnect(event) {
+        async function sendJoinRequest(event) {
             event.preventDefault();
             hideToast();
 
@@ -898,94 +959,96 @@
                 return;
             }
 
-            if (peer) {
-                try { peer.destroy(); } catch (_) {}
-                peer = null;
+            const loaded = await ensurePeerJsLoaded();
+            if (!loaded) {
+                setGlobalStatus('signaling', 'Signaling unreachable');
+                showToast('Could not load signaling library. Check your internet and reload.', true);
+                return;
             }
 
-            isHostRole = false;
-            const reqBtn = document.getElementById('requestConnectBtn');
-            reqBtn.disabled = true;
-            reqBtn.classList.add('opacity-60');
+            // Clean any idle host room before connecting as guest
+            cancelHostRoom();
 
-            document.getElementById('guestPendingBox').classList.remove('hidden');
-            setGlobalStatus('waiting', 'Requesting...');
+            const sendBtn = document.getElementById('sendRequestBtn');
+            sendBtn.disabled = true;
+            document.getElementById('guestPendingRow').classList.remove('hidden');
+            setGlobalStatus('signaling', 'Requesting...');
 
             try {
-                peer = new Peer(PEER_OPTIONS);
+                peer = new Peer(PEER_CONFIG);
             } catch (err) {
-                resetGuestPendingUI();
-                showToast('Unable to initialize peer connection.', true);
+                resetGuestUI();
+                setGlobalStatus('ready', 'Ready');
+                showToast('Could not connect to peer signaling.', true);
                 return;
             }
 
             peer.on('open', () => {
-                const targetId = `pconnect-${rawPin}`;
+                const targetId = `privconn-${rawPin}`;
                 partnerPeerId = targetId;
 
                 const conn = peer.connect(targetId, { reliable: true });
                 dataConn = conn;
 
                 conn.on('open', () => {
-                    // Send join request with chosen mode; do not request mic/cam yet until host accepts
-                    conn.send({ type: 'join-request', mode: selectedJoinMode });
+                    conn.send({ type: 'join_request', mode: selectedMode });
                 });
 
                 conn.on('data', async (payload) => {
                     if (!payload || typeof payload !== 'object') return;
 
-                    if (payload.type === 'join-declined') {
-                        resetGuestPendingUI();
+                    if (payload.type === 'join_declined') {
+                        resetGuestUI();
                         if (peer) {
                             try { peer.destroy(); } catch (_) {}
                             peer = null;
                         }
-                        setGlobalStatus('idle', 'Ready');
-                        showToast('Request declined by host', true);
-                    } else if (payload.type === 'join-accepted') {
-                        const acceptedMode = payload.mode || selectedJoinMode;
-                        resetGuestPendingUI();
+                        setGlobalStatus('ready', 'Ready');
+                        showToast('Host declined your connection request.', true);
+                    } else if (payload.type === 'join_accepted') {
+                        const acceptedMode = payload.mode || selectedMode;
+                        resetGuestUI();
 
-                        // Acquire media only after host accepts if Voice or Video mode
+                        // Acquire mic/camera ONLY if accepted mode is Voice or Video
                         if (acceptedMode === 'voice' || acceptedMode === 'video') {
                             try {
-                                localStream = await requestMediaStream(acceptedMode === 'video');
+                                localStream = await acquireLocalMedia(acceptedMode === 'video');
                                 isMicMuted = false;
                                 isCameraOn = acceptedMode === 'video';
                             } catch (err) {
-                                endSessionAndClear(true, err.message);
+                                endAndClearSession(true, err.message);
                                 return;
                             }
                         }
 
-                        activeSessionPin = rawPin;
+                        activePin = rawPin;
                         bindActiveDataChannel(conn);
-                        enterActiveSessionView(rawPin, acceptedMode);
+                        enterActiveSession(rawPin, acceptedMode);
 
-                        // Initiate WebRTC media call now that host accepted
+                        // Automatically initiate WebRTC Media Call if Voice or Video
                         if (acceptedMode === 'voice' || acceptedMode === 'video') {
                             const outgoingCall = peer.call(targetId, localStream, {
                                 metadata: { mode: acceptedMode }
                             });
                             if (outgoingCall) {
                                 mediaConn = outgoingCall;
-                                bindMediaStreamHandlers(outgoingCall);
+                                bindMediaConnectionHandlers(outgoingCall);
                             }
                         }
                     }
                 });
 
                 conn.on('close', () => {
-                    if (!activeSessionPin) {
-                        resetGuestPendingUI();
-                        setGlobalStatus('idle', 'Ready');
+                    if (!activePin) {
+                        resetGuestUI();
+                        setGlobalStatus('ready', 'Ready');
                     }
                 });
             });
 
             // Handle mid-session upgrade call from Host if started in Chat Only
             peer.on('call', async (incomingCall) => {
-                if (!activeSessionPin) {
+                if (!activePin) {
                     incomingCall.close();
                     return;
                 }
@@ -995,11 +1058,11 @@
 
                 if (!localStream) {
                     try {
-                        localStream = await requestMediaStream(callMode === 'video');
+                        localStream = await acquireLocalMedia(callMode === 'video');
                         isMicMuted = false;
                         isCameraOn = callMode === 'video';
                     } catch (err) {
-                        showToast('Microphone/camera permission denied.', true);
+                        showToast(err.message, true);
                         incomingCall.close();
                         return;
                     }
@@ -1007,27 +1070,27 @@
 
                 activateMediaCallUI(callMode);
                 incomingCall.answer(localStream);
-                bindMediaStreamHandlers(incomingCall);
+                bindMediaConnectionHandlers(incomingCall);
             });
 
             peer.on('error', (err) => {
-                console.error('Guest peer error:', err);
-                resetGuestPendingUI();
+                console.warn('Guest Peer error:', err);
+                resetGuestUI();
                 if (peer) {
                     try { peer.destroy(); } catch (_) {}
                     peer = null;
                 }
-                setGlobalStatus('idle', 'Ready');
+                setGlobalStatus('ready', 'Ready');
                 if (err.type === 'peer-unavailable') {
-                    showToast('Room PIN not found. Verify the 4-digit PIN with your partner.', true);
+                    showToast('Room PIN not found. Make sure host created the room first.', true);
                 } else {
-                    showToast('Connection failed (' + err.type + '). Try again.', true);
+                    showToast('Connection failed (' + err.type + '). Please try again.', true);
                 }
             });
         }
 
         function cancelJoinRequest() {
-            resetGuestPendingUI();
+            resetGuestUI();
             if (dataConn) {
                 try { dataConn.close(); } catch (_) {}
                 dataConn = null;
@@ -1036,20 +1099,18 @@
                 try { peer.destroy(); } catch (_) {}
                 peer = null;
             }
-            setGlobalStatus('idle', 'Ready');
+            setGlobalStatus('ready', 'Ready');
         }
 
-        function resetGuestPendingUI() {
-            const reqBtn = document.getElementById('requestConnectBtn');
-            reqBtn.disabled = false;
-            reqBtn.classList.remove('opacity-60');
-            document.getElementById('guestPendingBox').classList.add('hidden');
+        function resetGuestUI() {
+            document.getElementById('sendRequestBtn').disabled = false;
+            document.getElementById('guestPendingRow').classList.add('hidden');
         }
 
         // =========================================================================
-        // MEDIA STREAM & AUDIO ROUTING (EARPIECE VS LOUDSPEAKER)
+        // 5. MEDIA STREAM & AUDIO ROUTING (EARPIECE DEFAULT ON VOICE, LOUDSPEAKER ON VIDEO)
         // =========================================================================
-        async function requestMediaStream(withVideo) {
+        async function acquireLocalMedia(withVideo) {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 throw new Error('Camera and microphone are not supported in this browser.');
             }
@@ -1071,13 +1132,13 @@
                 return await navigator.mediaDevices.getUserMedia(constraints);
             } catch (err) {
                 if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                    throw new Error('Permission denied. Please allow microphone/camera access.');
+                    throw new Error('Microphone/camera permission denied. Please allow access.');
                 }
-                throw new Error('Could not access microphone/camera. Check device settings.');
+                throw new Error('Could not access microphone/camera. Check device permissions.');
             }
         }
 
-        function setupRemoteAudioPipeline(stream) {
+        function setupRemoteAudioRouting(stream) {
             const remoteAudio = document.getElementById('remoteAudio');
 
             try {
@@ -1089,100 +1150,93 @@
                     audioRoutingCtx.resume();
                 }
 
-                const source = audioRoutingCtx.createMediaStreamSource(stream);
+                const srcNode = audioRoutingCtx.createMediaStreamSource(stream);
                 remoteGainNode = audioRoutingCtx.createGain();
-                remoteAudioDestNode = audioRoutingCtx.createMediaStreamDestination();
+                remoteDestNode = audioRoutingCtx.createMediaStreamDestination();
 
-                // Set initial gain according to Speaker state (Earpiece = 0.35, Loudspeaker = 1.0)
-                remoteGainNode.gain.value = isSpeakerOn ? 1.0 : 0.35;
+                // Voice Call starts at ~0.32x gain (Earpiece Mode); Video Call starts at 1.0x (Loudspeaker)
+                remoteGainNode.gain.value = isSpeakerOn ? 1.0 : 0.32;
 
-                source.connect(remoteGainNode);
-                remoteGainNode.connect(remoteAudioDestNode);
+                srcNode.connect(remoteGainNode);
+                remoteGainNode.connect(remoteDestNode);
 
-                remoteAudio.srcObject = remoteAudioDestNode.stream;
+                remoteAudio.srcObject = remoteDestNode.stream;
             } catch (_) {
-                // Fallback direct stream attachment
                 remoteAudio.srcObject = stream;
-                remoteAudio.volume = isSpeakerOn ? 1.0 : 0.35;
+                remoteAudio.volume = isSpeakerOn ? 1.0 : 0.32;
             }
 
-            applyAudioSinkAndGain(isSpeakerOn);
+            applyAudioOutputMode(isSpeakerOn);
             remoteAudio.play().catch(() => {});
         }
 
-        async function applyAudioSinkAndGain(speakerEnabled) {
+        async function applyAudioOutputMode(speakerEnabled) {
             isSpeakerOn = speakerEnabled;
             const remoteAudio = document.getElementById('remoteAudio');
+            const targetGain = speakerEnabled ? 1.0 : 0.32;
 
-            // Adjust Web Audio GainNode & HTMLAudioElement volume
             if (remoteGainNode && audioRoutingCtx) {
-                remoteGainNode.gain.setTargetAtTime(speakerEnabled ? 1.0 : 0.35, audioRoutingCtx.currentTime, 0.03);
+                remoteGainNode.gain.setTargetAtTime(targetGain, audioRoutingCtx.currentTime, 0.03);
             }
-            remoteAudio.volume = speakerEnabled ? 1.0 : 0.35;
+            remoteAudio.volume = targetGain;
 
-            // Attempt browser hardware sinkId selection (earpiece vs default loudspeaker) if supported
+            // Use setSinkId when exposed by mobile/desktop browser
             if (typeof remoteAudio.setSinkId === 'function' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
                 try {
                     const devices = await navigator.mediaDevices.enumerateDevices();
-                    const audioOutputs = devices.filter((d) => d.kind === 'audiooutput');
-                    if (audioOutputs.length > 0) {
+                    const outputs = devices.filter((d) => d.kind === 'audiooutput');
+                    if (outputs.length > 0) {
                         if (!speakerEnabled) {
-                            const earpiece = audioOutputs.find((d) => /earpiece|receiver|handset/i.test(d.label));
-                            if (earpiece) {
-                                await remoteAudio.setSinkId(earpiece.deviceId);
-                            }
+                            const earpiece = outputs.find((d) => /earpiece|receiver|handset/i.test(d.label));
+                            if (earpiece) await remoteAudio.setSinkId(earpiece.deviceId);
                         } else {
-                            const speaker = audioOutputs.find((d) => /speaker|default/i.test(d.label)) || audioOutputs[0];
-                            if (speaker) {
-                                await remoteAudio.setSinkId(speaker.deviceId);
-                            }
+                            const speaker = outputs.find((d) => /speaker|default/i.test(d.label)) || outputs[0];
+                            if (speaker) await remoteAudio.setSinkId(speaker.deviceId);
                         }
                     }
                 } catch (_) {
-                    // Browser restricts setSinkId or no separate sink exposed; GainNode still scales output cleanly
+                    // Hardware sink selection restricted by OS; GainNode still scales earpiece/loudspeaker level smoothly
                 }
             }
 
             updateSpeakerButtonUI();
         }
 
-        function toggleSpeakerOutput() {
-            applyAudioSinkAndGain(!isSpeakerOn);
+        function toggleSpeakerMode() {
+            applyAudioOutputMode(!isSpeakerOn);
         }
 
         function updateSpeakerButtonUI() {
             const btn = document.getElementById('speakerBtn');
             const icon = document.getElementById('speakerIcon');
-            const text = document.getElementById('speakerText');
+            const label = document.getElementById('speakerLabel');
             const subtitle = document.getElementById('stageSubtitle');
 
             if (isSpeakerOn) {
-                btn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-indigoBrand/10 border border-indigoBrand/25 text-indigoBrand text-xs font-bold flex items-center justify-center gap-1.5';
+                btn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-indigoBrand/10 border border-indigoBrand/25 text-indigoBrand text-xs font-bold flex items-center justify-center gap-1.5';
                 icon.setAttribute('data-lucide', 'volume-2');
                 icon.className = 'w-4 h-4 text-indigoBrand shrink-0';
-                text.textContent = 'Speaker: ON';
-                if (subtitle && activeMode === 'voice') {
+                label.textContent = 'Speaker: ON';
+                if (subtitle && activeSessionMode === 'voice') {
                     subtitle.textContent = 'Loudspeaker active';
                 }
             } else {
-                btn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+                btn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
                 icon.setAttribute('data-lucide', 'volume-1');
                 icon.className = 'w-4 h-4 text-muted shrink-0';
-                text.textContent = 'Speaker: OFF';
-                if (subtitle && activeMode === 'voice') {
-                    subtitle.textContent = 'Earpiece mode active';
+                label.textContent = 'Speaker: OFF';
+                if (subtitle && activeSessionMode === 'voice') {
+                    subtitle.textContent = 'Earpiece Mode active';
                 }
             }
             lucide.createIcons();
         }
 
         // =========================================================================
-        // ACTIVE SESSION DATA & MEDIA HANDLERS
+        // 6. ACTIVE SESSION UI, DATA CHANNEL & CALL HANDLERS
         // =========================================================================
         function bindActiveDataChannel(conn) {
             dataConn = conn;
-
-            // Remove setup-phase listeners and attach active session listeners
             if (typeof conn.removeAllListeners === 'function') {
                 conn.removeAllListeners('data');
                 conn.removeAllListeners('close');
@@ -1192,13 +1246,13 @@
                 if (!payload || typeof payload !== 'object') return;
 
                 if (payload.type === 'chat' && typeof payload.text === 'string') {
-                    hideTypingBadge();
-                    appendChatMessage(payload.text, 'received', payload.time || getCurrentTimeStr());
+                    hideTypingIndicator();
+                    appendMessageBubble(payload.text, 'received', payload.time || formatNowTime());
                 } else if (payload.type === 'typing') {
-                    showTypingBadge();
-                } else if (payload.type === 'cam-state') {
+                    showTypingIndicator();
+                } else if (payload.type === 'cam_state') {
                     const remoteVideo = document.getElementById('remoteVideo');
-                    const fallback = document.getElementById('voiceFallbackStage');
+                    const fallback = document.getElementById('voiceStageFallback');
                     if (payload.enabled && remoteStream && remoteStream.getVideoTracks().length > 0) {
                         remoteVideo.srcObject = remoteStream;
                         remoteVideo.classList.remove('hidden');
@@ -1207,45 +1261,43 @@
                         remoteVideo.classList.add('hidden');
                         fallback.classList.remove('hidden');
                         document.getElementById('stageTitle').textContent = 'Voice Call Active';
-                        document.getElementById('stageSubtitle').textContent = isSpeakerOn ? 'Loudspeaker active' : 'Earpiece mode active';
+                        document.getElementById('stageSubtitle').textContent = isSpeakerOn ? 'Loudspeaker active' : 'Earpiece Mode active';
                     }
-                } else if (payload.type === 'end-session') {
-                    endSessionAndClear(true, 'Partner ended the session. All data cleared.');
+                } else if (payload.type === 'session_ended') {
+                    endAndClearSession(true, 'Partner ended the session. All data cleared.');
                 }
             });
 
             conn.on('close', () => {
-                if (activeSessionPin) {
-                    endSessionAndClear(true, 'Partner disconnected. All data cleared.');
+                if (activePin) {
+                    endAndClearSession(true, 'Partner disconnected. All data cleared.');
                 }
             });
         }
 
-        function bindMediaStreamHandlers(call) {
-            call.on('stream', (incomingStream) => {
-                remoteStream = incomingStream;
-
-                // Route audio through our Earpiece / Loudspeaker pipeline
-                setupRemoteAudioPipeline(incomingStream);
+        function bindMediaConnectionHandlers(call) {
+            call.on('stream', (incomingRemoteStream) => {
+                remoteStream = incomingRemoteStream;
+                setupRemoteAudioRouting(incomingRemoteStream);
 
                 const remoteVideo = document.getElementById('remoteVideo');
-                const fallback = document.getElementById('voiceFallbackStage');
-                const hasLiveVideo = incomingStream.getVideoTracks().some((t) => t.readyState === 'live');
+                const fallback = document.getElementById('voiceStageFallback');
+                const hasLiveVideo = incomingRemoteStream.getVideoTracks().some((t) => t.readyState === 'live');
 
                 if (hasLiveVideo) {
-                    remoteVideo.srcObject = incomingStream;
+                    remoteVideo.srcObject = incomingRemoteStream;
                     remoteVideo.classList.remove('hidden');
                     fallback.classList.add('hidden');
                 } else {
                     remoteVideo.classList.add('hidden');
                     fallback.classList.remove('hidden');
                     document.getElementById('stageTitle').textContent = 'Voice Call Active';
-                    document.getElementById('stageSubtitle').textContent = isSpeakerOn ? 'Loudspeaker active' : 'Earpiece mode active';
+                    document.getElementById('stageSubtitle').textContent = isSpeakerOn ? 'Loudspeaker active' : 'Earpiece Mode active';
                 }
 
-                incomingStream.onaddtrack = () => {
-                    if (incomingStream.getVideoTracks().length > 0) {
-                        remoteVideo.srcObject = incomingStream;
+                incomingRemoteStream.onaddtrack = () => {
+                    if (incomingRemoteStream.getVideoTracks().length > 0) {
+                        remoteVideo.srcObject = incomingRemoteStream;
                         remoteVideo.classList.remove('hidden');
                         fallback.classList.add('hidden');
                     }
@@ -1256,26 +1308,25 @@
 
             call.on('close', () => {
                 if (dataConn && dataConn.open) {
-                    releaseMediaTracks();
+                    stopMediaTracksOnly();
                     activateChatOnlyUI();
-                } else if (activeSessionPin) {
-                    endSessionAndClear(true, 'Session ended & all data cleared');
+                } else if (activePin) {
+                    endAndClearSession(true, 'Session ended & all data cleared');
                 }
             });
 
             call.on('error', (err) => {
-                console.error('Media connection error:', err);
+                console.warn('Media connection error:', err);
             });
         }
 
-        function enterActiveSessionView(pin, mode) {
+        function enterActiveSession(pin, mode) {
             document.getElementById('setupView').classList.add('hidden');
             document.getElementById('sessionView').classList.remove('hidden');
             document.getElementById('sessionView').classList.add('flex');
             document.getElementById('activePinBadge').textContent = pin;
 
             setGlobalStatus('live', 'Connected');
-            startSessionTimer();
 
             if (mode === 'chat') {
                 activateChatOnlyUI();
@@ -1285,34 +1336,41 @@
         }
 
         function activateChatOnlyUI() {
-            activeMode = 'chat';
-            document.getElementById('mediaCallCard').classList.add('hidden');
-            document.getElementById('chatUpgradeBar').classList.remove('hidden');
-            document.getElementById('chatEndClearBtn').classList.remove('hidden');
+            activeSessionMode = 'chat';
+            stopCallTimer();
+            document.getElementById('callTimerBadge').classList.add('hidden');
+            document.getElementById('mediaStageCard').classList.add('hidden');
+            document.getElementById('upgradeControls').classList.remove('hidden');
+            document.getElementById('chatOnlyEndBtn').classList.remove('hidden');
+            document.getElementById('chatHeaderTitle').textContent = 'Private Chat';
 
-            const feed = document.getElementById('messageFeed');
-            feed.classList.remove('max-h-40', 'min-h-[110px]');
-            feed.classList.add('max-h-[50dvh]', 'min-h-[220px]');
+            const list = document.getElementById('messageList');
+            list.classList.remove('max-h-40', 'min-h-[110px]');
+            list.classList.add('max-h-[50dvh]', 'min-h-[210px]');
         }
 
         function activateMediaCallUI(mode) {
-            activeMode = mode;
+            activeSessionMode = mode;
 
-            // Default Speaker Routing: OFF (Earpiece) for Voice Call, ON (Loudspeaker) for Video Call
+            // Default Speaker Routing: OFF (Earpiece Mode) for Voice Call, ON (Loudspeaker) for Video Call
             isSpeakerOn = (mode === 'video');
-            applyAudioSinkAndGain(isSpeakerOn);
+            applyAudioOutputMode(isSpeakerOn);
 
-            document.getElementById('mediaCallCard').classList.remove('hidden');
-            document.getElementById('mediaCallCard').classList.add('flex');
-            document.getElementById('chatUpgradeBar').classList.add('hidden');
-            document.getElementById('chatEndClearBtn').classList.add('hidden');
+            document.getElementById('callTimerBadge').classList.remove('hidden');
+            startCallTimer();
 
-            const feed = document.getElementById('messageFeed');
-            feed.classList.remove('max-h-[50dvh]', 'min-h-[220px]');
-            feed.classList.add('max-h-40', 'min-h-[110px]');
+            document.getElementById('mediaStageCard').classList.remove('hidden');
+            document.getElementById('mediaStageCard').classList.add('flex');
+            document.getElementById('upgradeControls').classList.add('hidden');
+            document.getElementById('chatOnlyEndBtn').classList.add('hidden');
+            document.getElementById('chatHeaderTitle').textContent = 'Live Notes';
+
+            const list = document.getElementById('messageList');
+            list.classList.remove('max-h-[50dvh]', 'min-h-[210px]');
+            list.classList.add('max-h-40', 'min-h-[110px]');
 
             const localVideo = document.getElementById('localVideo');
-            const localPip = document.getElementById('localPipContainer');
+            const localPip = document.getElementById('localPipBox');
 
             if (isCameraOn && localStream && localStream.getVideoTracks().length > 0) {
                 localVideo.srcObject = localStream;
@@ -1322,13 +1380,13 @@
                 localPip.classList.add('hidden');
             }
 
-            updateMicAndCamButtonsUI();
+            updateCallButtonsUI();
         }
 
         // =========================================================================
-        // MID-SESSION UPGRADE FROM CHAT ONLY TO VOICE OR VIDEO
+        // 7. MID-SESSION UPGRADE & CALL CONTROLS
         // =========================================================================
-        async function upgradeActiveSession(targetMode) {
+        async function upgradeSessionToCall(targetMode) {
             if (!peer || !partnerPeerId) {
                 showToast('Partner is not connected.', true);
                 return;
@@ -1338,7 +1396,7 @@
 
             try {
                 if (!localStream) {
-                    localStream = await requestMediaStream(targetMode === 'video');
+                    localStream = await acquireLocalMedia(targetMode === 'video');
                 }
                 isMicMuted = false;
                 isCameraOn = (targetMode === 'video');
@@ -1350,31 +1408,28 @@
                 });
                 if (outgoingCall) {
                     mediaConn = outgoingCall;
-                    bindMediaStreamHandlers(outgoingCall);
+                    bindMediaConnectionHandlers(outgoingCall);
                 }
             } catch (err) {
                 showToast(err.message, true);
             }
         }
 
-        // =========================================================================
-        // MUTE & CAMERA CONTROLS
-        // =========================================================================
-        function toggleMuteMic() {
+        function toggleMute() {
             if (!localStream) return;
             isMicMuted = !isMicMuted;
             localStream.getAudioTracks().forEach((t) => {
                 t.enabled = !isMicMuted;
             });
-            updateMicAndCamButtonsUI();
+            updateCallButtonsUI();
         }
 
-        async function toggleVideoCamera() {
+        async function toggleCamera() {
             if (!localStream) return;
 
             const videoTracks = localStream.getVideoTracks();
 
-            // If started in Voice Call mode, dynamically add video track & switch to Loudspeaker
+            // Dynamically attach camera track if started in Voice Call mode
             if (videoTracks.length === 0 && !isCameraOn) {
                 try {
                     const camStream = await navigator.mediaDevices.getUserMedia({
@@ -1394,15 +1449,15 @@
                     }
 
                     document.getElementById('localVideo').srcObject = localStream;
-                    document.getElementById('localPipContainer').classList.remove('hidden');
+                    document.getElementById('localPipBox').classList.remove('hidden');
                     isCameraOn = true;
-                    activeMode = 'video';
-                    applyAudioSinkAndGain(true);
-                    sendCameraState(true);
+                    activeSessionMode = 'video';
+                    applyAudioOutputMode(true);
+                    notifyCameraState(true);
                 } catch (_) {
                     showToast('Camera permission denied or unavailable.', true);
                 }
-                updateMicAndCamButtonsUI();
+                updateCallButtonsUI();
                 return;
             }
 
@@ -1411,95 +1466,95 @@
                 t.enabled = isCameraOn;
             });
 
-            document.getElementById('localPipContainer').classList.toggle('hidden', !isCameraOn);
-            sendCameraState(isCameraOn);
-            updateMicAndCamButtonsUI();
+            document.getElementById('localPipBox').classList.toggle('hidden', !isCameraOn);
+            notifyCameraState(isCameraOn);
+            updateCallButtonsUI();
         }
 
-        function sendCameraState(enabled) {
+        function notifyCameraState(enabled) {
             if (dataConn && dataConn.open) {
                 try {
-                    dataConn.send({ type: 'cam-state', enabled });
+                    dataConn.send({ type: 'cam_state', enabled });
                 } catch (_) {}
             }
         }
 
-        function updateMicAndCamButtonsUI() {
-            const muteBtn = document.getElementById('muteMicBtn');
-            const muteIcon = document.getElementById('muteMicIcon');
-            const muteText = document.getElementById('muteMicText');
+        function updateCallButtonsUI() {
+            const muteBtn = document.getElementById('muteBtn');
+            const muteIcon = document.getElementById('muteIcon');
+            const muteLabel = document.getElementById('muteLabel');
 
             if (isMicMuted) {
-                muteBtn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-roseBrand/10 border border-roseBrand/25 text-roseBrand text-xs font-bold flex items-center justify-center gap-1.5';
+                muteBtn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-roseBrand/10 border border-roseBrand/25 text-roseBrand text-xs font-bold flex items-center justify-center gap-1.5';
                 muteIcon.setAttribute('data-lucide', 'mic-off');
                 muteIcon.className = 'w-4 h-4 text-roseBrand shrink-0';
-                muteText.textContent = 'Unmute';
+                muteLabel.textContent = 'Unmute';
             } else {
-                muteBtn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+                muteBtn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
                 muteIcon.setAttribute('data-lucide', 'mic');
-                muteIcon.className = 'w-4 h-4 text-emeraldBrand shrink-0';
-                muteText.textContent = 'Mute';
+                muteIcon.className = 'w-4 h-4 text-tealBrand shrink-0';
+                muteLabel.textContent = 'Mute Mic';
             }
 
-            const camBtn = document.getElementById('cameraToggleBtn');
-            const camIcon = document.getElementById('cameraToggleIcon');
-            const camText = document.getElementById('cameraToggleText');
+            const camBtn = document.getElementById('camBtn');
+            const camIcon = document.getElementById('camIcon');
+            const camLabel = document.getElementById('camLabel');
 
             if (isCameraOn) {
-                camBtn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-indigoBrand/10 border border-indigoBrand/25 text-indigoBrand text-xs font-bold flex items-center justify-center gap-1.5';
+                camBtn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-indigoBrand/10 border border-indigoBrand/25 text-indigoBrand text-xs font-bold flex items-center justify-center gap-1.5';
                 camIcon.setAttribute('data-lucide', 'video');
                 camIcon.className = 'w-4 h-4 text-indigoBrand shrink-0';
-                camText.textContent = 'Camera On';
+                camLabel.textContent = 'Cam On';
             } else {
-                camBtn.className = 'tactile-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+                camBtn.className = 'press-btn py-2.5 px-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
                 camIcon.setAttribute('data-lucide', 'video-off');
                 camIcon.className = 'w-4 h-4 text-muted shrink-0';
-                camText.textContent = 'Camera Off';
+                camLabel.textContent = 'Cam Off';
             }
 
             lucide.createIcons();
         }
 
         // =========================================================================
-        // EPHEMERAL MESSAGING & TYPING INDICATOR
+        // 8. EPHEMERAL MESSAGING & TYPING INDICATOR
         // =========================================================================
-        function getCurrentTimeStr() {
+        function formatNowTime() {
             return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
 
-        function notifyTyping() {
-            if (!dataConn || !dataConn.open || typingCooldown) return;
-            typingCooldown = true;
+        function broadcastTyping() {
+            if (!dataConn || !dataConn.open || typingThrottle) return;
+            typingThrottle = true;
             try {
                 dataConn.send({ type: 'typing' });
             } catch (_) {}
             setTimeout(() => {
-                typingCooldown = false;
+                typingThrottle = false;
             }, 1400);
         }
 
-        function showTypingBadge() {
-            const badge = document.getElementById('typingBadge');
-            badge.classList.remove('hidden');
-            clearTimeout(typingClearTimer);
-            typingClearTimer = setTimeout(() => {
-                badge.classList.add('hidden');
+        function showTypingIndicator() {
+            const el = document.getElementById('typingIndicator');
+            el.classList.remove('hidden');
+            clearTimeout(typingHideTimer);
+            typingHideTimer = setTimeout(() => {
+                el.classList.add('hidden');
             }, 2200);
         }
 
-        function hideTypingBadge() {
-            clearTimeout(typingClearTimer);
-            document.getElementById('typingBadge').classList.add('hidden');
+        function hideTypingIndicator() {
+            clearTimeout(typingHideTimer);
+            document.getElementById('typingIndicator').classList.add('hidden');
         }
 
-        function sendTextMessage(event) {
+        function sendChatMessage(event) {
             event.preventDefault();
-            const input = document.getElementById('messageInput');
+            const input = document.getElementById('chatInput');
             const text = input.value.trim();
             if (!text) return;
 
-            const time = getCurrentTimeStr();
-            appendChatMessage(text, 'sent', time);
+            const time = formatNowTime();
+            appendMessageBubble(text, 'sent', time);
             input.value = '';
 
             if (dataConn && dataConn.open) {
@@ -1511,43 +1566,43 @@
             }
         }
 
-        function appendChatMessage(text, direction, timeStr) {
-            const feed = document.getElementById('messageFeed');
-            const placeholder = document.getElementById('emptyFeedPlaceholder');
-            if (placeholder) placeholder.remove();
+        function appendMessageBubble(text, side, timeStr) {
+            const list = document.getElementById('messageList');
+            const emptyState = document.getElementById('emptyChatState');
+            if (emptyState) emptyState.remove();
 
             const wrapper = document.createElement('div');
-            wrapper.className = direction === 'sent'
+            wrapper.className = side === 'sent'
                 ? 'self-end max-w-[82%] flex flex-col items-end gap-0.5'
                 : 'self-start max-w-[82%] flex flex-col items-start gap-0.5';
 
             const bubble = document.createElement('div');
-            bubble.className = direction === 'sent'
+            bubble.className = side === 'sent'
                 ? 'px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-ink text-white text-xs sm:text-sm font-medium break-words'
                 : 'px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-line text-ink text-xs sm:text-sm font-medium break-words';
             bubble.textContent = text;
 
-            const meta = document.createElement('span');
-            meta.className = 'text-[10px] text-muted px-1';
-            meta.textContent = timeStr;
+            const timestamp = document.createElement('span');
+            timestamp.className = 'text-[10px] text-muted px-1';
+            timestamp.textContent = timeStr;
 
             wrapper.appendChild(bubble);
-            wrapper.appendChild(meta);
-            feed.appendChild(wrapper);
-            feed.scrollTop = feed.scrollHeight;
+            wrapper.appendChild(timestamp);
+            list.appendChild(wrapper);
+            list.scrollTop = list.scrollHeight;
         }
 
-        function wipeMessagesFromDOM() {
-            hideTypingBadge();
-            const input = document.getElementById('messageInput');
-            const feed = document.getElementById('messageFeed');
+        function wipeChatFromDOM() {
+            hideTypingIndicator();
+            const input = document.getElementById('chatInput');
+            const list = document.getElementById('messageList');
             if (input) input.value = '';
-            if (feed) {
-                feed.innerHTML = `
-                    <div id="emptyFeedPlaceholder" class="my-auto text-center px-4 py-6 flex flex-col items-center gap-1.5">
+            if (list) {
+                list.innerHTML = `
+                    <div id="emptyChatState" class="my-auto text-center px-4 py-6 flex flex-col items-center gap-1.5">
                         <i data-lucide="message-square-dashed" class="w-6 h-6 text-slate-300"></i>
-                        <p class="text-xs font-semibold text-muted">Private session active</p>
-                        <p class="text-[11px] text-slate-400">Messages exist only in memory and are wiped when you end the session.</p>
+                        <p class="text-xs font-semibold text-muted">Zero-storage session active</p>
+                        <p class="text-[11px] text-slate-400">All messages stay only in memory and vanish when you end the session.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1555,9 +1610,9 @@
         }
 
         // =========================================================================
-        // ZERO-STORAGE CLEANUP & END SESSION
+        // 9. ZERO-STORAGE CLEANUP & END SESSION
         // =========================================================================
-        function releaseMediaTracks() {
+        function stopMediaTracksOnly() {
             if (localStream) {
                 localStream.getTracks().forEach((track) => {
                     track.stop();
@@ -1576,7 +1631,7 @@
                 try { audioRoutingCtx.close(); } catch (_) {}
                 audioRoutingCtx = null;
                 remoteGainNode = null;
-                remoteAudioDestNode = null;
+                remoteDestNode = null;
             }
 
             const localVideo = document.getElementById('localVideo');
@@ -1595,13 +1650,13 @@
             isSpeakerOn = false;
         }
 
-        function endSessionAndClear(notifyUser, customMessage) {
-            stopSessionTimer();
-            hideIncomingRequestPrompt();
+        function endAndClearSession(notifyUser, customMessage) {
+            stopCallTimer();
+            closeIncomingRequestModal();
 
             if (dataConn && dataConn.open) {
                 try {
-                    dataConn.send({ type: 'end-session' });
+                    dataConn.send({ type: 'session_ended' });
                 } catch (_) {}
             }
 
@@ -1620,65 +1675,72 @@
                 peer = null;
             }
 
-            releaseMediaTracks();
-            wipeMessagesFromDOM();
-            resetGuestPendingUI();
+            stopMediaTracksOnly();
+            wipeChatFromDOM();
+            resetGuestUI();
 
-            activeSessionPin = '';
-            hostPin = '';
+            activePin = '';
+            hostRoomPin = '';
             partnerPeerId = '';
-            pendingIncomingConn = null;
+            pendingGuestConn = null;
+
+            document.getElementById('createWaitingState').classList.add('hidden');
+            document.getElementById('createWaitingState').classList.remove('flex');
+            document.getElementById('createIdleState').classList.remove('hidden');
+            document.getElementById('createRoomBtn').disabled = false;
 
             document.getElementById('sessionView').classList.add('hidden');
             document.getElementById('sessionView').classList.remove('flex');
             document.getElementById('setupView').classList.remove('hidden');
 
-            setGlobalStatus('idle', 'Ready');
+            setGlobalStatus('ready', 'Ready');
 
             if (notifyUser) {
                 showToast(customMessage || 'Session ended & all data cleared');
             }
-
-            // Re-initialize fresh Create Room PIN if currently on Create Room tab
-            if (activeSetupTab === 'create') {
-                initHostRoom();
-            }
         }
 
         // =========================================================================
-        // TIMER & LIFECYCLE
+        // 10. CALL TIMER & LIFECYCLE INIT
         // =========================================================================
-        function startSessionTimer() {
-            stopSessionTimer();
-            sessionSeconds = 0;
-            renderSessionTimer();
-            sessionTimerInterval = setInterval(() => {
-                sessionSeconds++;
-                renderSessionTimer();
+        function startCallTimer() {
+            stopCallTimer();
+            callSeconds = 0;
+            renderCallTimer();
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                renderCallTimer();
             }, 1000);
         }
 
-        function stopSessionTimer() {
-            if (sessionTimerInterval) {
-                clearInterval(sessionTimerInterval);
-                sessionTimerInterval = null;
+        function stopCallTimer() {
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+                callTimerInterval = null;
             }
-            sessionSeconds = 0;
-            renderSessionTimer();
+            callSeconds = 0;
+            renderCallTimer();
         }
 
-        function renderSessionTimer() {
-            const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
-            const secs = String(sessionSeconds % 60).padStart(2, '0');
-            document.getElementById('sessionTimer').textContent = `${mins}:${secs}`;
+        function renderCallTimer() {
+            const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+            const secs = String(callSeconds % 60).padStart(2, '0');
+            document.getElementById('callTimerBadge').textContent = `${mins}:${secs}`;
         }
 
-        window.addEventListener('load', () => {
-            initHostRoom();
+        window.addEventListener('load', async () => {
+            const ok = await ensurePeerJsLoaded();
+            if (ok) {
+                setGlobalStatus('ready', 'Ready');
+                setSetupButtonsEnabled(true);
+            } else {
+                setGlobalStatus('signaling', 'Signaling offline');
+                showToast('Could not reach signaling CDN. Check internet connection and reload.', true);
+            }
         });
 
         window.addEventListener('beforeunload', () => {
-            endSessionAndClear(false);
+            endAndClearSession(false);
         });
     </script>
 </body>
