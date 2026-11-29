@@ -1,1610 +1,878 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ml">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AL-NOOR GRAND DRAW | 20 SAR Luxury Raffle Platform</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>സ്വകാര്യ വോയ്സ് &amp; വീഡിയോ കോൾ</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti for Winner Celebrations -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Malayalam & Clean Sans Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Noto Sans Malayalam', 'Inter', 'sans-serif'],
                     },
                     colors: {
-                        obsidian: '#080B14',
-                        midnight: '#111827',
-                    }
-                }
-            }
-        }
+                        warmbg: '#FAF7F5',
+                        warmcard: '#FFFFFF',
+                        warmborder: '#ECE5E0',
+                        rosewarm: '#E15A64',
+                        rosemuted: '#FDF2F3',
+                        sage: '#2A8C6A',
+                        sagemuted: '#EFFAF5',
+                        ink: '#231F20',
+                        subink: '#6E6566',
+                    },
+                },
+            },
+        };
     </script>
+
     <style>
-        body {
-            background-color: #080B14;
-            color: #F8FAFC;
-            font-family: 'Inter', sans-serif;
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: #FAF7F5;
+            color: #231F20;
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            min-height: 100dvh;
             overflow-x: hidden;
         }
-        /* Luxury Metallic Gold Gradients & Borders */
-        .gold-gradient {
-            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
+
+        .calm-card {
+            background: #FFFFFF;
+            border: 1px solid #ECE5E0;
+            box-shadow: 0 10px 30px -10px rgba(35, 31, 32, 0.06);
         }
-        .gold-text {
-            background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 60%, #FBBF24 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+
+        .tactile-btn {
+            transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
-        .luxury-card {
-            background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(8, 11, 20, 0.96) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.22);
-            box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.75);
+
+        .tactile-btn:active:not(:disabled) {
+            transform: scale(0.96);
         }
-        .ticket-cutout {
-            position: relative;
+
+        /* Mirror local selfie preview naturally */
+        .mirror-video {
+            transform: scaleX(-1);
         }
-        .ticket-cutout::before, .ticket-cutout::after {
-            content: '';
-            position: absolute;
-            width: 24px;
-            height: 24px;
-            background-color: #080B14;
+
+        /* Custom subtle scrollbar for ephemeral chat */
+        .ephemeral-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .ephemeral-scroll::-webkit-scrollbar-thumb {
+            background: #DDD3CC;
             border-radius: 9999px;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 10;
-        }
-        .ticket-cutout::before { left: -12px; }
-        .ticket-cutout::after { right: -12px; }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 7px; height: 7px; }
-        ::-webkit-scrollbar-track { background: #0B0F1A; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.25); }
-            50% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.55); }
-        }
-        .glow-gold { animation: pulseGlow 2.5s infinite; }
-
-        @media print {
-            body * { visibility: hidden; }
-            #printable-eticket, #printable-eticket * { visibility: visible; }
-            #printable-eticket {
-                position: fixed;
-                left: 50%;
-                top: 20px;
-                transform: translateX(-50%);
-                width: 420px;
-                background: #111827 !important;
-                color: #fff !important;
-                -webkit-print-color-adjust: exact;
-            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-dvh flex flex-col justify-between px-4 py-5 sm:py-8">
 
-    <!-- ==================== TOP NAVIGATION BAR ==================== -->
-    <header class="sticky top-0 z-40 bg-[#080B14]/95 backdrop-blur-md border-b border-amber-500/20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
-                <!-- Brand Logo -->
-                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('buy')">
-                    <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/20">
-                        <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-black text-lg sm:text-xl tracking-tight text-white">AL-NOOR <span class="gold-text">GRAND DRAW</span></span>
-                            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Series #01</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 font-medium">Official 20 SAR Luxury Raffle • 5,000 Limited Entries</p>
-                    </div>
-                </div>
-
-                <!-- Navigation Tabs -->
-                <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-end">
-                    <button onclick="switchTab('buy')" id="nav-buy" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-md">
-                        🎟️ Buy Tickets
-                    </button>
-                    <button onclick="switchTab('draw')" id="nav-draw" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
-                        🏆 Live Lucky Draw
-                    </button>
-                    <button onclick="switchTab('etickets')" id="nav-etickets" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
-                        📱 My E-Tickets
-                    </button>
-                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800">
-                        🔐 Admin Portal
-                    </button>
-                </nav>
+    <!-- Top Header -->
+    <header class="w-full max-w-2xl mx-auto flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-rosemuted border border-rosewarm/20 text-rosewarm flex items-center justify-center shrink-0">
+                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
             </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-ink leading-snug">സ്വകാര്യ സംസാരം</h1>
+                <p class="text-xs text-subink">നിങ്ങൾ രണ്ടുപേർക്ക് മാത്രം • ഡാറ്റ സേവ് ചെയ്യില്ല</p>
+            </div>
+        </div>
+
+        <!-- Connection Status Pill -->
+        <div id="status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-warmborder text-xs font-medium text-subink shrink-0">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+            <span id="status-text">തയ്യാർ</span>
         </div>
     </header>
 
-    <!-- ==================== HERO BANNER & LIVE PRIZE POOL ==================== -->
-    <section class="relative overflow-hidden border-b border-amber-500/15 bg-gradient-to-b from-[#0F1629] via-[#0A0E1A] to-[#080B14]">
-        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#F59E0B 0.75px, transparent 0.75px); background-size: 28px 28px;"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
-            
-            <!-- Top Hero Row -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
+    <!-- Notice / Alert Banner (No browser alert() used) -->
+    <div id="notice-banner" class="hidden w-full max-w-2xl mx-auto mb-4 px-4 py-3 rounded-2xl bg-rosemuted border border-rosewarm/30 text-rosewarm text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+            <span id="notice-text"></span>
+        </div>
+        <button type="button" onclick="hideNotice()" aria-label="അടയ്ക്കുക" class="p-1 rounded-lg hover:bg-rosewarm/10">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-2xl mx-auto flex-1 flex flex-col gap-5">
+
+        <!-- ======================================================= -->
+        <!-- SETUP & ROOM PASSKEY CARD                               -->
+        <!-- ======================================================= -->
+        <section id="setup-card" class="calm-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+            <div class="flex flex-col gap-1">
+                <label for="room-code-input" class="text-sm font-semibold text-ink flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-4 h-4 text-rosewarm"></i>
+                    <span>രഹസ്യ റൂം കോഡ് (Secret Passkey)</span>
+                </label>
+                <p class="text-xs text-subink">നിങ്ങളും ഭാര്യയും മാത്രം അറിയുന്ന ഒരു രഹസ്യ കോഡ് നൽകുക അല്ലെങ്കിൽ പുതിയത് ഉണ്ടാക്കുക.</p>
+            </div>
+
+            <!-- Room Code Input + Generate + Copy -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <input
+                        type="text"
+                        id="room-code-input"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="ഉദാ: love-2026-home"
+                        class="w-full px-4 py-3 rounded-2xl bg-warmbg border border-warmborder focus:border-rosewarm focus:bg-white focus:outline-none text-sm font-semibold text-ink tracking-wide"
+                    />
+                </div>
+                <div class="flex gap-2">
+                    <button
+                        type="button"
+                        onclick="generatePasskey()"
+                        class="tactile-btn flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"
+                    >
+                        <i data-lucide="sparkles" class="w-4 h-4 text-rosewarm"></i>
+                        <span>പുതിയ കോഡ്</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="copyPasskey()"
+                        title="കോഡ് പകർത്തുക"
+                        class="tactile-btn px-3.5 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink flex items-center justify-center"
+                    >
+                        <i data-lucide="copy" class="w-4 h-4 text-subink"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Call Type Buttons: Voice Call & Video Call -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                    type="button"
+                    id="start-voice-btn"
+                    onclick="startSession('voice')"
+                    class="tactile-btn py-3.5 px-5 rounded-2xl bg-sagemuted hover:bg-[#E1F6ED] border border-sage/30 text-sage font-bold text-sm flex items-center justify-center gap-2.5"
+                >
+                    <i data-lucide="phone-call" class="w-5 h-5"></i>
+                    <span>വോയ്സ് കോൾ തുടങ്ങുക</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="start-video-btn"
+                    onclick="startSession('video')"
+                    class="tactile-btn py-3.5 px-5 rounded-2xl bg-rosewarm hover:bg-[#CF4953] text-white font-bold text-sm shadow-md shadow-rosewarm/20 flex items-center justify-center gap-2.5"
+                >
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <span>വീഡിയോ കോൾ തുടങ്ങുക</span>
+                </button>
+            </div>
+
+            <!-- Helpful Privacy & WebRTC Note -->
+            <div class="rounded-2xl bg-warmbg border border-warmborder/80 p-4 flex items-start gap-3 text-xs text-subink leading-relaxed">
+                <i data-lucide="shield-check" class="w-5 h-5 text-sage shrink-0 mt-0.5"></i>
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold mb-3">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        LIVE TICKET BOOKING OPEN • 20 SAR PER TICKET
+                    <p class="font-semibold text-ink mb-0.5">എങ്ങനെ സുരക്ഷിതമായി പ്രവർത്തിക്കുന്നു?</p>
+                    <p>
+                        ഇത് <strong>WebRTC Peer-to-Peer</strong> സാങ്കേതികവിദ്യ ഉപയോഗിക്കുന്നു. നിങ്ങളുടെ ശബ്ദവും വീഡിയോയും നേരിട്ട് രണ്ടുപേരുടെ ബ്രൗസറുകൾക്കിടയിലാണ് കൈമാറുന്നത്; സെർവറുകളിൽ സ്റ്റോർ ചെയ്യുന്നില്ല. സിഗ്നലിംഗ് (കണക്റ്റ് ചെയ്യാൻ മാത്രം) ഉപയോഗിച്ച ശേഷം കണക്ഷൻ നേരിട്ടാകുന്നു. കോൾ കട്ട് ചെയ്യുമ്പോൾ ക്യാമറയും മൈക്കും ഉടൻ നിർത്തുകയും ചാറ്റുകൾ പൂർണ്ണമായും മായ്ക്കപ്പെടുകയും ചെയ്യും.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ACTIVE CALL & EPHEMERAL LIVE CHAT STAGE                 -->
+        <!-- ======================================================= -->
+        <section id="call-stage" class="hidden flex-col gap-4">
+
+            <!-- Active Room Info Bar -->
+            <div class="calm-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sage animate-pulse shrink-0"></span>
+                    <span class="text-xs text-subink shrink-0">റൂം കോഡ്:</span>
+                    <span id="active-room-label" class="text-xs sm:text-sm font-bold text-ink truncate"></span>
+                </div>
+                <span id="call-timer" class="font-mono text-xs font-semibold text-subink bg-warmbg px-2.5 py-1 rounded-full border border-warmborder">
+                    00:00
+                </span>
+            </div>
+
+            <!-- Video / Voice Media Stage -->
+            <div class="calm-card rounded-3xl p-3 sm:p-4 flex flex-col gap-3">
+                <div class="relative w-full aspect-video rounded-2xl bg-[#1D1A1B] overflow-hidden flex items-center justify-center">
+                    <!-- Remote Peer Video -->
+                    <video id="remote-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+
+                    <!-- Voice / Waiting Placeholder -->
+                    <div id="media-placeholder" class="flex flex-col items-center justify-center text-center px-6 py-8 gap-3 text-white/85">
+                        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
+                            <i id="placeholder-icon" data-lucide="phone" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <p id="placeholder-title" class="text-sm sm:text-base font-semibold">മറ്റേ ആൾ ചേരുന്നതിനായി കാത്തിരിക്കുന്നു...</p>
+                        <p id="placeholder-sub" class="text-xs text-white/60 max-w-sm">
+                            ഇതേ റൂം കോഡ് നൽകി രണ്ടാമത്തെ ഫോണിലും കോൾ തുടങ്ങുക.
+                        </p>
                     </div>
-                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-                        Win Big With Just <span class="gold-text">20 SAR!</span>
-                    </h1>
-                    <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">
-                        Choose your lucky numbers from <span class="text-amber-400 font-bold">#0001 to #5000</span> or use Instant Auto-Pick. Transparent live draw conducted once tickets close.
+
+                    <!-- Local Self Preview (Picture-in-Picture) -->
+                    <div id="local-pip" class="hidden absolute bottom-3 right-3 w-24 sm:w-32 aspect-[3/4] sm:aspect-video rounded-xl overflow-hidden border-2 border-white/80 shadow-lg bg-black">
+                        <video id="local-video" autoplay playsinline muted class="w-full h-full object-cover mirror-video"></video>
+                    </div>
+
+                    <!-- Hidden Audio Element for Voice Call Fallback/Playback -->
+                    <audio id="remote-audio" autoplay playsinline class="hidden"></audio>
+                </div>
+
+                <!-- Call Controls: Mute, Camera, End Call -->
+                <div class="flex items-center justify-center gap-3 sm:gap-4 pt-1 pb-1">
+                    <button
+                        type="button"
+                        id="mute-btn"
+                        onclick="toggleMute()"
+                        class="tactile-btn px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center gap-2"
+                    >
+                        <i id="mute-icon" data-lucide="mic" class="w-4 h-4 text-sage"></i>
+                        <span id="mute-label">മൈക്ക് ഓൺ</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="camera-btn"
+                        onclick="toggleCamera()"
+                        class="tactile-btn px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center gap-2"
+                    >
+                        <i id="camera-icon" data-lucide="video" class="w-4 h-4 text-ink"></i>
+                        <span id="camera-label">ക്യാമറ ഓൺ</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="end-call-btn"
+                        onclick="endSession(true)"
+                        class="tactile-btn px-5 py-3 rounded-2xl bg-rosewarm hover:bg-[#CF4953] text-white text-xs sm:text-sm font-bold shadow-md shadow-rosewarm/20 flex items-center gap-2"
+                    >
+                        <i data-lucide="phone-off" class="w-4 h-4"></i>
+                        <span>കോൾ കട്ട് ചെയ്യുക</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Optional Quick Ephemeral Text Note (Cleared on Hangup) -->
+            <div class="calm-card rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-ink flex items-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-rosewarm"></i>
+                        <span>തത്സമയ ചെറിയ കുറിപ്പ് (കോൾ കഴിയുമ്പോൾ മാഞ്ഞുപോകും)</span>
+                    </span>
+                    <span class="text-[11px] text-subink">സേവ് ചെയ്യില്ല</span>
+                </div>
+
+                <!-- Live Messages List (In-memory only) -->
+                <div id="chat-messages" class="ephemeral-scroll min-h-[76px] max-h-36 overflow-y-auto rounded-2xl bg-warmbg border border-warmborder/70 p-3 flex flex-col gap-2 text-xs sm:text-sm">
+                    <p id="chat-empty" class="text-xs text-subink text-center my-auto py-2">
+                        സംസാരത്തിനിടയിൽ ചെറിയ സന്ദേശങ്ങൾ ഇവിടെ അയക്കാം.
                     </p>
                 </div>
 
-                <!-- Live Countdown Timer -->
-                <div class="luxury-card rounded-2xl p-4 sm:px-6 flex flex-col items-center lg:items-end shrink-0">
-                    <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-2">⏳ Next Grand Draw Closes In</span>
-                    <div class="flex items-center gap-2.5 text-center font-mono">
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 min-w-[58px]">
-                            <div id="cd-days" class="text-xl sm:text-2xl font-black text-white">04</div>
-                            <div class="text-[10px] text-slate-400 uppercase">Days</div>
-                        </div>
-                        <span class="text-amber-500 font-black text-xl">:</span>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 min-w-[58px]">
-                            <div id="cd-hours" class="text-xl sm:text-2xl font-black text-white">18</div>
-                            <div class="text-[10px] text-slate-400 uppercase">Hours</div>
-                        </div>
-                        <span class="text-amber-500 font-black text-xl">:</span>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 min-w-[58px]">
-                            <div id="cd-mins" class="text-xl sm:text-2xl font-black text-white">45</div>
-                            <div class="text-[10px] text-slate-400 uppercase">Mins</div>
-                        </div>
-                        <span class="text-amber-500 font-black text-xl">:</span>
-                        <div class="bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 min-w-[58px]">
-                            <div id="cd-secs" class="text-xl sm:text-2xl font-black text-amber-400">30</div>
-                            <div class="text-[10px] text-amber-400/80 uppercase">Secs</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 5 Dynamic Prize & Pool Cards (NO Organizer Profit Displayed) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                <!-- Card 1: Tickets Sold -->
-                <div class="luxury-card rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tickets Sold</span>
-                        <span id="stat-sold-pct" class="text-xs font-extrabold text-emerald-400">0%</span>
-                    </div>
-                    <div class="text-2xl font-black text-white font-mono">
-                        <span id="stat-sold-count">0</span> <span class="text-sm font-semibold text-slate-400">/ 5,000</span>
-                    </div>
-                    <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-                        <div id="stat-progress-bar" class="gold-gradient h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Total Pool Collected -->
-                <div class="luxury-card rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Pool Collected</span>
-                        <span class="text-xs font-bold text-slate-400">20 SAR/tkt</span>
-                    </div>
-                    <div class="text-2xl font-black text-emerald-400 font-mono">
-                        <span id="stat-total-pool">0</span> <span class="text-sm font-bold">SAR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-2">Max Pool: <span class="text-slate-200 font-semibold">100,000 SAR</span></div>
-                </div>
-
-                <!-- Card 3: 1st Grand Prize -->
-                <div class="luxury-card rounded-2xl p-4 border-amber-400/50 glow-gold flex flex-col justify-between relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🥇 1st Grand Prize</span>
-                        <span id="badge-pct-1" class="text-[11px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">50%</span>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-black gold-text font-mono">
-                        <span id="stat-prize-1">0</span> <span class="text-sm font-extrabold text-amber-400">SAR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-2">Target at Full: <span id="target-prize-1" class="text-amber-300 font-bold">50,000 SAR</span></div>
-                </div>
-
-                <!-- Card 4: 2nd Prize -->
-                <div class="luxury-card rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">🥈 2nd Prize</span>
-                        <span id="badge-pct-2" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-200">20%</span>
-                    </div>
-                    <div class="text-2xl font-black text-white font-mono">
-                        <span id="stat-prize-2">0</span> <span class="text-sm font-bold text-slate-300">SAR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-2">Target at Full: <span id="target-prize-2" class="text-slate-200 font-bold">20,000 SAR</span></div>
-                </div>
-
-                <!-- Card 5: 3rd Prize -->
-                <div class="luxury-card rounded-2xl p-4 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">🥉 3rd Prize</span>
-                        <span id="badge-pct-3" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-900/40 text-amber-400">10%</span>
-                    </div>
-                    <div class="text-2xl font-black text-amber-400 font-mono">
-                        <span id="stat-prize-3">0</span> <span class="text-sm font-bold">SAR</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-2">Target at Full: <span id="target-prize-3" class="text-amber-400/90 font-bold">10,000 SAR</span></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        <!-- ============================================================ -->
-        <!-- TAB 1: BUY TICKETS (SELECTOR + AUTO-PICK + 5,000 TICKET GRID) -->
-        <!-- ============================================================ -->
-        <section id="tab-buy" class="space-y-6">
-
-            <!-- TOP-LEVEL INSTANT NUMBER SELECTOR & AUTO-PICK CONTROLS -->
-            <div class="luxury-card rounded-2xl p-5 sm:p-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
-                    
-                    <!-- Direct Number Input (#0001 - #5000) -->
-                    <div class="lg:col-span-5">
-                        <label for="direct-ticket-input" class="block text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">
-                            🎯 Choose Specific Ticket Number (#0001 – #5000)
-                        </label>
-                        <div class="flex gap-2">
-                            <div class="relative flex-1">
-                                <span class="absolute inset-y-0 left-3.5 flex items-center text-amber-500 font-mono font-bold">#</span>
-                                <input type="number" id="direct-ticket-input" min="1" max="5000" placeholder="Enter e.g. 777"
-                                    onkeydown="if(event.key==='Enter') handleDirectAdd()"
-                                    class="w-full pl-8 pr-4 py-3 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-white font-mono font-bold text-sm focus:outline-none">
-                            </div>
-                            <button onclick="handleDirectAdd()" class="px-5 py-3 rounded-xl gold-gradient text-slate-950 font-black text-xs sm:text-sm hover:brightness-110 active:scale-95 transition shadow-lg shadow-amber-500/20 whitespace-nowrap">
-                                + Select Number
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Auto-Pick Quick Bundles -->
-                    <div class="lg:col-span-7">
-                        <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-2">
-                            ⚡ Instant Automatic Lucky Pick (Random Available Tickets)
-                        </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            <button onclick="autoPickTickets(1)" class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 hover:border-amber-400 text-white font-bold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center">
-                                <span class="text-amber-400 font-black">🎲 Auto Pick 1</span>
-                                <span class="text-[11px] text-slate-400 font-mono">20 SAR</span>
-                            </button>
-                            <button onclick="autoPickTickets(5)" class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 hover:border-amber-400 text-white font-bold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center">
-                                <span class="text-amber-400 font-black">🎲 Auto Pick 5</span>
-                                <span class="text-[11px] text-slate-400 font-mono">100 SAR</span>
-                            </button>
-                            <button onclick="autoPickTickets(10)" class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 hover:border-amber-400 text-white font-bold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center">
-                                <span class="text-amber-400 font-black">🔥 Auto Pick 10</span>
-                                <span class="text-[11px] text-slate-400 font-mono">200 SAR</span>
-                            </button>
-                            <button onclick="autoPickTickets(20)" class="py-3 px-3 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 hover:border-emerald-400 text-white font-bold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center">
-                                <span class="text-emerald-400 font-black">💎 Auto Pick 20</span>
-                                <span class="text-[11px] text-emerald-300/80 font-mono">400 SAR</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STICKY / PROMINENT SELECTED TICKETS CART BAR -->
-                <div id="selected-cart-bar" class="mt-5 pt-5 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Selected Tickets:</span>
-                            <span id="cart-count-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs">0</span>
-                            <button onclick="clearSelectedTickets()" id="btn-clear-cart" class="hidden text-xs font-semibold text-rose-400 hover:text-rose-300 underline ml-2">
-                                Clear All
-                            </button>
-                        </div>
-                        <div id="selected-chips-container" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-                            <span class="text-xs text-slate-500 italic">No tickets selected yet. Enter a number above, tap Auto Pick, or click any golden ticket below.</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between md:justify-end gap-4 bg-slate-950/90 p-3.5 rounded-2xl border border-amber-500/30 shrink-0">
-                        <div>
-                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Payable</div>
-                            <div class="text-xl sm:text-2xl font-black text-white font-mono">
-                                <span id="cart-total-sar">0</span> <span class="text-xs font-bold text-amber-400">SAR</span>
-                            </div>
-                        </div>
-                        <button onclick="openCheckoutModal()" id="btn-proceed-checkout" disabled
-                            class="px-5 py-3 rounded-xl gold-gradient text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-95 transition">
-                            Proceed to Checkout →
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 5,000 TICKETS GRID BROWSER -->
-            <div class="luxury-card rounded-2xl p-5 sm:p-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                    <div>
-                        <h2 class="text-lg font-black text-white">Browse 5,000 Official Raffle Tickets</h2>
-                        <p class="text-xs text-slate-400">Tap any available ticket chip to add or remove it from your selection.</p>
-                    </div>
-
-                    <!-- Filter & Legend -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center gap-3 text-xs font-semibold mr-2">
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900 border border-amber-500/40 inline-block"></span> Available</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded gold-gradient inline-block"></span> Selected</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800/60 border border-slate-700 inline-block"></span> Sold</span>
-                        </div>
-                        <select id="grid-status-filter" onchange="renderTicketGrid()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-500">
-                            <option value="all">Show All (500/page)</option>
-                            <option value="available">Available Only</option>
-                            <option value="sold">Sold Only</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Range Pagination Tabs (#0001-0500 ... #4501-5000) -->
-                <div id="range-tabs-container" class="flex items-center gap-1.5 overflow-x-auto pb-3 mb-4 border-b border-slate-800">
-                    <!-- Populated by JS -->
-                </div>
-
-                <!-- Ticket Chips Grid -->
-                <div id="tickets-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2 max-h-[520px] overflow-y-auto pr-1">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================ -->
-        <!-- TAB 2: LIVE LUCKY DRAW STAGE -->
-        <!-- ============================================================ -->
-        <section id="tab-draw" class="hidden space-y-6">
-            <div class="luxury-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-extrabold uppercase tracking-widest mb-3">
-                    🎰 Official Certified Random Draw Machine
-                </div>
-                <h2 class="text-2xl sm:text-4xl font-black text-white">AL-NOOR LIVE LUCKY DRAW</h2>
-                <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto mt-2">
-                    Draws strictly from <span id="draw-eligible-count" class="text-emerald-400 font-bold">0</span> verified sold tickets. Each ticket number can win only once.
-                </p>
-
-                <!-- Rolling Slot Machine Drum -->
-                <div class="max-w-lg mx-auto my-8 bg-slate-950 border-2 border-amber-500/50 rounded-3xl p-6 sm:p-8 shadow-2xl glow-gold">
-                    <div id="draw-status-label" class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-3">
-                        READY TO SPIN
-                    </div>
-                    <div class="flex items-center justify-center gap-2 sm:gap-3 font-mono">
-                        <span class="text-3xl sm:text-5xl font-black text-amber-500">#</span>
-                        <div id="drum-digit-1" class="w-14 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-4xl sm:text-6xl font-black text-white shadow-inner">0</div>
-                        <div id="drum-digit-2" class="w-14 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-4xl sm:text-6xl font-black text-white shadow-inner">0</div>
-                        <div id="drum-digit-3" class="w-14 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-4xl sm:text-6xl font-black text-white shadow-inner">0</div>
-                        <div id="drum-digit-4" class="w-14 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-4xl sm:text-6xl font-black text-white shadow-inner">0</div>
-                    </div>
-                    <div id="drum-winner-banner" class="mt-4 min-h-[28px] text-sm sm:text-base font-bold text-emerald-400">
-                        Select a prize tier below to start the draw
-                    </div>
-                </div>
-
-                <!-- Draw Action Buttons -->
-                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                    <button onclick="startLuckyDraw(3)" id="btn-draw-3" class="px-6 py-3.5 rounded-2xl bg-amber-900/50 hover:bg-amber-800/60 border border-amber-600/50 text-amber-300 font-black text-xs sm:text-sm transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-                        🥉 Draw 3rd Prize (<span id="btn-prize-3">0</span> SAR)
+                <!-- Send Ephemeral Message Form -->
+                <form id="chat-form" onsubmit="sendEphemeralMessage(event)" class="flex items-center gap-2">
+                    <input
+                        type="text"
+                        id="chat-input"
+                        autocomplete="off"
+                        placeholder="ചെറിയൊരു കുറിപ്പ് എഴുതുക..."
+                        class="flex-1 px-3.5 py-2.5 rounded-2xl bg-warmbg border border-warmborder focus:border-rosewarm focus:bg-white focus:outline-none text-xs sm:text-sm text-ink"
+                    />
+                    <button
+                        type="submit"
+                        class="tactile-btn px-4 py-2.5 rounded-2xl bg-ink hover:bg-[#383234] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0"
+                    >
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>അയയ്ക്കുക</span>
                     </button>
-                    <button onclick="startLuckyDraw(2)" id="btn-draw-2" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white font-black text-xs sm:text-sm transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-                        🥈 Draw 2nd Prize (<span id="btn-prize-2">0</span> SAR)
-                    </button>
-                    <button onclick="startLuckyDraw(1)" id="btn-draw-1" class="px-7 py-3.5 rounded-2xl gold-gradient text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-amber-500/25 hover:brightness-110 transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-                        🥇 Draw 1st Grand Prize (<span id="btn-prize-1">0</span> SAR)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Winners Podium Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <!-- 1st Grand Prize Winner -->
-                <div class="luxury-card rounded-2xl p-6 border-amber-400/60 md:order-2">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="px-3 py-1 rounded-full gold-gradient text-slate-950 font-black text-xs">🥇 1ST GRAND WINNER</span>
-                        <span id="podium-amount-1" class="font-mono font-black text-amber-400 text-sm">0 SAR</span>
-                    </div>
-                    <div id="podium-body-1" class="py-6 text-center text-slate-500 text-sm">
-                        Awaiting Grand Draw...
-                    </div>
-                </div>
-
-                <!-- 2nd Prize Winner -->
-                <div class="luxury-card rounded-2xl p-6 md:order-1">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="px-3 py-1 rounded-full bg-slate-700 text-white font-black text-xs">🥈 2ND PRIZE WINNER</span>
-                        <span id="podium-amount-2" class="font-mono font-black text-slate-200 text-sm">0 SAR</span>
-                    </div>
-                    <div id="podium-body-2" class="py-6 text-center text-slate-500 text-sm">
-                        Awaiting 2nd Prize Draw...
-                    </div>
-                </div>
-
-                <!-- 3rd Prize Winner -->
-                <div class="luxury-card rounded-2xl p-6 md:order-3">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="px-3 py-1 rounded-full bg-amber-900/60 text-amber-300 font-black text-xs">🥉 3RD PRIZE WINNER</span>
-                        <span id="podium-amount-3" class="font-mono font-black text-amber-400 text-sm">0 SAR</span>
-                    </div>
-                    <div id="podium-body-3" class="py-6 text-center text-slate-500 text-sm">
-                        Awaiting 3rd Prize Draw...
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================ -->
-        <!-- TAB 3: MY E-TICKETS LOOKUP -->
-        <!-- ============================================================ -->
-        <section id="tab-etickets" class="hidden space-y-6">
-            <div class="luxury-card rounded-2xl p-6 max-w-3xl mx-auto">
-                <h2 class="text-xl font-black text-white mb-1">📱 Verify & View My E-Tickets</h2>
-                <p class="text-xs sm:text-sm text-slate-400 mb-5">Enter your mobile number (e.g., 0501234567) or ticket number (e.g., 0777) to retrieve your official Golden E-Ticket Pass.</p>
-                
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="lookup-query-input" placeholder="Enter Mobile Number or Ticket #"
-                        onkeydown="if(event.key==='Enter') lookupMyTickets()"
-                        class="flex-1 px-4 py-3 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-white text-sm focus:outline-none">
-                    <button onclick="lookupMyTickets()" class="px-6 py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm hover:brightness-110 transition">
-                        Search E-Tickets
-                    </button>
-                </div>
-
-                <div id="lookup-results-container" class="mt-6 space-y-4">
-                    <div class="text-center py-8 text-slate-500 text-sm border border-dashed border-slate-800 rounded-2xl">
-                        Enter your registered mobile number or ticket number above to view your tickets.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================ -->
-        <!-- TAB 4: ADMIN PORTAL (PIN: 1234) -->
-        <!-- ============================================================ -->
-        <section id="tab-admin" class="hidden space-y-6">
-            
-            <!-- PIN Lock Screen -->
-            <div id="admin-lock-screen" class="luxury-card rounded-3xl p-8 max-w-md mx-auto text-center">
-                <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-4 text-2xl">
-                    🔐
-                </div>
-                <h2 class="text-xl font-black text-white">Admin Control Portal</h2>
-                <p class="text-xs text-slate-400 mt-1 mb-5">Enter Organizer Security PIN to access sales database, simulation tools, and gateway settings. <span class="text-amber-400 font-bold">(Default PIN: 1234)</span></p>
-                
-                <div class="flex gap-2 max-w-xs mx-auto">
-                    <input type="password" id="admin-pin-input" maxlength="6" placeholder="PIN (1234)"
-                        onkeydown="if(event.key==='Enter') unlockAdmin()"
-                        class="flex-1 px-4 py-3 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-center font-mono text-lg font-black text-white tracking-widest focus:outline-none">
-                    <button onclick="unlockAdmin()" class="px-5 py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm hover:brightness-110 transition">
-                        Unlock
-                    </button>
-                </div>
-            </div>
-
-            <!-- Unlocked Admin Dashboard -->
-            <div id="admin-dashboard" class="hidden space-y-6">
-                
-                <!-- Top Row: Testing & Simulation + Prize Pool Configuration -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    
-                    <!-- Simulation & Draw Controls -->
-                    <div class="luxury-card rounded-2xl p-6">
-                        <h3 class="text-base font-black text-white mb-1">⚡ Quick Testing & Sales Simulator</h3>
-                        <p class="text-xs text-slate-400 mb-4">Simulate bulk ticket sales to preview full 5,000-ticket prize pools and test the live draw.</p>
-                        
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
-                            <button onclick="simulateSales(100)" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition">
-                                + Simulate 100 Tickets
-                            </button>
-                            <button onclick="simulateSales(500)" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition">
-                                + Simulate 500 Tickets
-                            </button>
-                            <button onclick="simulateSales(1000)" class="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition">
-                                + Simulate 1,000 Tickets
-                            </button>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                            <button onclick="resetDrawOnly()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
-                                Reset Draw Winners Only
-                            </button>
-                            <button onclick="confirmFullReset()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 font-bold text-xs transition">
-                                🗑️ Reset All Draw Data
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Prize Percentage Settings -->
-                    <div class="luxury-card rounded-2xl p-6">
-                        <h3 class="text-base font-black text-white mb-1">🏆 Prize Pool Percentage Settings</h3>
-                        <p class="text-xs text-slate-400 mb-4">Configure how the collected pool is distributed across 1st, 2nd, and 3rd prizes.</p>
-                        
-                        <div class="grid grid-cols-3 gap-3 mb-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-amber-400 mb-1">1st Prize (%)</label>
-                                <input type="number" id="cfg-pct-1" min="1" max="100" value="50" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-300 mb-1">2nd Prize (%)</label>
-                                <input type="number" id="cfg-pct-2" min="1" max="100" value="20" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-amber-600 mb-1">3rd Prize (%)</label>
-                                <input type="number" id="cfg-pct-3" min="1" max="100" value="10" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm">
-                            </div>
-                        </div>
-
-                        <button onclick="savePrizePercentages()" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-black text-xs sm:text-sm hover:brightness-110 transition">
-                            Save Prize Distribution
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Live Payment Gateway (Moyasar) & Cloud Database (Firebase) Configuration Panel -->
-                <div class="luxury-card rounded-2xl p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-black text-white">🔌 Live Payment Gateway & Cloud Sync Configuration</h3>
-                            <p class="text-xs text-slate-400">Paste your live API keys below to switch from Demo Mode to Real Moyasar Checkout & Multi-Device Firebase Sync.</p>
-                        </div>
-                        <span id="gateway-mode-badge" class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-extrabold">
-                            Mode: Instant Demo Checkout
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-300 mb-1.5">Moyasar Publishable API Key (Mada / Apple Pay / Visa)</label>
-                            <input type="text" id="cfg-moyasar-key" placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxx"
-                                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-xs font-mono text-white focus:outline-none">
-                            <p class="text-[11px] text-slate-500 mt-1">Leave blank to keep built-in instant demo checkout active.</p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-300 mb-1.5">Firebase Config JSON (Optional Cloud Database Sync)</label>
-                            <input type="text" id="cfg-firebase-json" placeholder='{"apiKey":"...","projectId":"..."}'
-                                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-xs font-mono text-white focus:outline-none">
-                            <p class="text-[11px] text-slate-500 mt-1">Used for real-time cross-device ticket locking when deployed online.</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 flex justify-end">
-                        <button onclick="saveIntegrationConfig()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
-                            Save Gateway & Cloud Settings
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Sales & Buyers Database Table -->
-                <div class="luxury-card rounded-2xl p-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                        <div>
-                            <h3 class="text-base font-black text-white">📋 Sold Tickets & Buyers Ledger (<span id="admin-table-count">0</span>)</h3>
-                            <p class="text-xs text-slate-400">Complete audit log of every purchased ticket number and buyer contact.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <input type="text" id="admin-search-input" onkeyup="renderAdminTable()" placeholder="Search Ticket #, Name, Mobile..."
-                                class="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-500">
-                            <button onclick="exportCSV()" class="px-4 py-2 rounded-xl gold-gradient text-slate-950 font-black text-xs hover:brightness-110 transition">
-                                📥 Export CSV (Excel)
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-800">
-                        <table class="w-full text-left border-collapse">
-                            <thead class="bg-slate-950 sticky top-0 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                                <tr>
-                                    <th class="py-3 px-4">Ticket #</th>
-                                    <th class="py-3 px-4">Buyer Name</th>
-                                    <th class="py-3 px-4">Mobile Number</th>
-                                    <th class="py-3 px-4">Payment Method</th>
-                                    <th class="py-3 px-4">Amount</th>
-                                    <th class="py-3 px-4">Timestamp</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-buyers-tbody" class="divide-y divide-slate-800/70 text-xs">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                </form>
             </div>
         </section>
 
     </main>
 
-    <!-- ==================== CHECKOUT MODAL ==================== -->
-    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="luxury-card rounded-3xl max-w-md w-full p-6 relative border-amber-500/40">
-            <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
-            
-            <div class="mb-4">
-                <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Secure Raffle Checkout</span>
-                <h3 class="text-xl font-black text-white">Complete Your Ticket Purchase</h3>
-            </div>
+    <!-- Subtle Footer -->
+    <footer class="w-full max-w-2xl mx-auto mt-6 pt-3 border-t border-warmborder/70 text-center text-[11px] text-subink">
+        പൂർണ്ണമായും തത്സമയ കണക്ഷൻ • ബ്രൗസർ ഹിസ്റ്ററിയിലോ സ്റ്റോറേജിലോ ഡാറ്റ സൂക്ഷിക്കുന്നില്ല
+    </footer>
 
-            <!-- Order Summary Box -->
-            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
-                <div class="flex justify-between text-xs text-slate-400 mb-1">
-                    <span>Selected Tickets (<span id="chk-count" class="text-white font-bold">0</span>):</span>
-                    <span class="text-amber-400 font-bold">20 SAR / ticket</span>
-                </div>
-                <div id="chk-ticket-list" class="text-xs font-mono font-bold text-amber-300 max-h-16 overflow-y-auto mb-3"></div>
-                <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase text-slate-300">Total Amount</span>
-                    <span class="text-xl font-black text-emerald-400 font-mono"><span id="chk-total-sar">0</span> SAR</span>
-                </div>
-            </div>
-
-            <form onsubmit="processPayment(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Full Name *</label>
-                    <input type="text" id="chk-name" required placeholder="e.g. Abdullah Al-Mansoor"
-                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Mobile Number (WhatsApp / SMS) *</label>
-                    <input type="tel" id="chk-phone" required placeholder="+966 5X XXX XXXX"
-                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1">Email Address (Optional)</label>
-                    <input type="email" id="chk-email" placeholder="name@example.com"
-                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Select Payment Method</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="pay_method" value="Mada Card" checked class="peer sr-only">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-xs font-bold text-center text-white">
-                                💳 Mada
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="pay_method" value="Apple Pay" class="peer sr-only">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-xs font-bold text-center text-white">
-                                 Apple Pay
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="pay_method" value="Visa / Mastercard" class="peer sr-only">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-xs font-bold text-center text-white">
-                                💳 Visa / Master
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="pay_method" value="STC Pay" class="peer sr-only">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-xs font-bold text-center text-white">
-                                📱 STC Pay
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full py-3.5 mt-2 rounded-xl gold-gradient text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 hover:brightness-110 active:scale-95 transition">
-                    Pay <span id="chk-btn-sar">0</span> SAR & Generate E-Ticket
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== GOLDEN DIGITAL E-TICKET MODAL ==================== -->
-    <div id="eticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
-        <div class="max-w-md w-full my-auto">
-            <!-- Printable Golden E-Ticket Pass -->
-            <div id="printable-eticket" class="rounded-3xl overflow-hidden border-2 border-amber-400 shadow-2xl bg-gradient-to-b from-[#161E31] to-[#0B0F1A]">
-                <!-- Header Band -->
-                <div class="gold-gradient px-6 py-4 text-slate-950 flex items-center justify-between">
-                    <div>
-                        <div class="text-[10px] font-black uppercase tracking-widest">Official Entry Pass • Series #01</div>
-                        <div class="text-lg font-black tracking-tight">AL-NOOR GRAND DRAW</div>
-                    </div>
-                    <div class="text-right">
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-950 text-amber-400 font-mono font-black text-xs">PAID</span>
-                    </div>
-                </div>
-
-                <!-- Ticket Details -->
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="space-y-2.5 flex-1">
-                            <div>
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Participant Name</div>
-                                <div id="et-name" class="text-base font-black text-white"></div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Registered Mobile</div>
-                                <div id="et-phone" class="text-xs font-mono font-bold text-slate-200"></div>
-                            </div>
-                            <div>
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Payment & Timestamp</div>
-                                <div id="et-meta" class="text-[11px] text-emerald-400 font-semibold"></div>
-                            </div>
-                        </div>
-                        <!-- Dynamic SVG QR Code -->
-                        <div class="bg-white p-2 rounded-xl shrink-0 shadow-md" id="et-qr-container"></div>
-                    </div>
-
-                    <!-- Perforated Divider -->
-                    <div class="border-t-2 border-dashed border-amber-500/30 my-2 ticket-cutout"></div>
-
-                    <!-- Confirmed Ticket Numbers -->
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-extrabold">Official Lucky Ticket Numbers</span>
-                            <span id="et-total-paid" class="text-xs font-mono font-black text-emerald-400"></span>
-                        </div>
-                        <div id="et-numbers-grid" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-950/90 px-6 py-3 text-center border-t border-slate-800">
-                    <p class="text-[10px] text-slate-400">Keep this E-Ticket safe. Winners are notified via registered mobile & live draw.</p>
-                </div>
-            </div>
-
-            <!-- Modal Actions -->
-            <div class="flex gap-3 mt-4">
-                <button onclick="window.print()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
-                    🖨️ Print / Save PDF
-                </button>
-                <button onclick="closeETicketModal()" class="flex-1 py-3 rounded-xl gold-gradient text-slate-950 font-black text-xs sm:text-sm hover:brightness-110 transition">
-                    Done
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== CUSTOM CONFIRMATION DIALOG ==================== -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="luxury-card rounded-2xl max-w-sm w-full p-6 text-center border-rose-500/40">
-            <div class="text-3xl mb-2">⚠️</div>
-            <h3 id="confirm-title" class="text-lg font-black text-white">Reset All Draw Data?</h3>
-            <p id="confirm-desc" class="text-xs text-slate-400 mt-1 mb-5">This will permanently clear all sold tickets, buyer records, and draw winners.</p>
-            <div class="flex gap-3">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Cancel</button>
-                <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs">Yes, Reset</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
     <script>
-        const TOTAL_TICKETS = 5000;
-        const TICKET_PRICE = 20;
-        const PAGE_SIZE = 500;
-        const ADMIN_PIN = '1234';
-        const STORAGE_KEY = 'alnoor_grand_draw_v1';
+        lucide.createIcons();
 
-        let appState = {
-            soldTickets: {}, // { "777": { name, phone, email, method, timestamp, orderId } }
-            selectedTickets: [], // [777, 1024]
-            currentPage: 0, // 0 to 9 (each page = 500 tickets)
-            percentages: { p1: 50, p2: 20, p3: 10 },
-            winners: { 1: null, 2: null, 3: null },
-            config: { moyasarKey: '', firebaseJson: '' },
-            adminUnlocked: false
+        // =========================================================================
+        // EPHEMERAL STATE (IN-MEMORY ONLY - NEVER PERSISTED TO STORAGE)
+        // =========================================================================
+        const ICE_SERVERS = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
         };
 
-        let isDrawing = false;
+        let localStream = null;
+        let remoteStream = null;
+        let peerConnection = null;
+        let dataChannel = null;
+        let signalingChannel = null;
 
-        // Initialize App
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            startCountdownTimer();
-            renderRangeTabs();
-            renderTicketGrid();
-            updateCartUI();
-            updateDashboardMetrics();
-            renderPodium();
-        });
+        let clientId = null;
+        let activeRoomCode = '';
+        let callMode = 'voice'; // 'voice' | 'video'
+        let isMicMuted = false;
+        let isCameraOff = false;
+        let isConnectedPeer = false;
 
-        function loadState() {
+        let callTimerInterval = null;
+        let callSeconds = 0;
+
+        // =========================================================================
+        // UI & STATUS HELPERS
+        // =========================================================================
+        function showNotice(msg) {
+            document.getElementById('notice-text').textContent = msg;
+            document.getElementById('notice-banner').classList.remove('hidden');
+        }
+
+        function hideNotice() {
+            document.getElementById('notice-banner').classList.add('hidden');
+        }
+
+        function setStatus(state, label) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            text.textContent = label;
+
+            dot.className = 'w-2 h-2 rounded-full ';
+            if (state === 'connected') {
+                dot.className += 'bg-sage';
+            } else if (state === 'connecting') {
+                dot.className += 'bg-amber-500 animate-ping';
+            } else {
+                dot.className += 'bg-gray-400';
+            }
+        }
+
+        function generatePasskey() {
+            const words = ['nilavu', 'mazha', 'sneham', 'veedu', 'thanal', 'pookkalam', 'kadal', 'minnal'];
+            const w1 = words[Math.floor(Math.random() * words.length)];
+            const w2 = words[Math.floor(Math.random() * words.length)];
+            const pin = Math.floor(1000 + Math.random() * 9000);
+            const code = `${w1}-${w2}-${pin}`;
+            document.getElementById('room-code-input').value = code;
+            hideNotice();
+        }
+
+        function copyPasskey() {
+            const input = document.getElementById('room-code-input');
+            const val = input.value.trim();
+            if (!val) {
+                showNotice('ആദ്യം ഒരു റൂം കോഡ് നൽകുക അല്ലെങ്കിൽ പുതിയ കോഡ് ഉണ്ടാക്കുക.');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val).then(() => {
+                    showNotice('റൂം കോഡ് പകർത്തി. ഭാര്യയ്ക്ക് അയച്ചു കൊടുക്കുക.');
+                }).catch(() => fallbackCopy(val));
+            } else {
+                fallbackCopy(val);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    appState.soldTickets = parsed.soldTickets || {};
-                    appState.percentages = parsed.percentages || { p1: 50, p2: 20, p3: 10 };
-                    appState.winners = parsed.winners || { 1: null, 2: null, 3: null };
-                    appState.config = parsed.config || { moyasarKey: '', firebaseJson: '' };
-                }
-            } catch (e) {
-                console.error('Failed to load state:', e);
-            }
+                document.execCommand('copy');
+                showNotice('റൂം കോഡ് പകർത്തി.');
+            } catch (_) {}
+            document.body.removeChild(temp);
         }
 
-        function saveState() {
+        // =========================================================================
+        // START & END SESSION (IMMEDIATE CLEANUP ON HANGUP)
+        // =========================================================================
+        async function startSession(mode) {
+            hideNotice();
+            const code = document.getElementById('room-code-input').value.trim();
+            if (!code) {
+                showNotice('കോൾ തുടങ്ങുന്നതിന് മുൻപ് ഒരു രഹസ്യ റൂം കോഡ് നൽകുക.');
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showNotice('ഈ ബ്രൗസറിൽ മൈക്രോഫോൺ / ക്യാമറ സൗകര്യം ലഭ്യമല്ല.');
+                return;
+            }
+
+            // Ensure any stale state is cleaned first
+            endSession(false);
+
+            callMode = mode;
+            activeRoomCode = code;
+            clientId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+            isMicMuted = false;
+            isCameraOff = mode === 'voice';
+            isConnectedPeer = false;
+
+            setStatus('connecting', 'കണക്റ്റ് ചെയ്യുന്നു...');
+
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    soldTickets: appState.soldTickets,
-                    percentages: appState.percentages,
-                    winners: appState.winners,
-                    config: appState.config
-                }));
-            } catch (e) {
-                console.error('Failed to save state:', e);
+                const constraints = {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
+                    video: mode === 'video' ? {
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } : false
+                };
+
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+            } catch (err) {
+                console.error('Media access error:', err);
+                setStatus('idle', 'തയ്യാർ');
+                showNotice('മൈക്രോഫോൺ അല്ലെങ്കിൽ ക്യാമറ അനുമതി ലഭിച്ചില്ല. അനുമതി നൽകി വീണ്ടും ശ്രമിക്കുക.');
+                return;
+            }
+
+            // Switch UI to active call stage
+            document.getElementById('setup-card').classList.add('hidden');
+            document.getElementById('call-stage').classList.remove('hidden');
+            document.getElementById('call-stage').classList.add('flex');
+            document.getElementById('active-room-label').textContent = activeRoomCode;
+
+            setupMediaStageUI();
+            updateControlButtonsUI();
+            startCallTimer();
+
+            // Setup WebRTC PeerConnection & Signaling
+            initPeerConnection();
+            initSignaling(activeRoomCode);
+        }
+
+        function setupMediaStageUI() {
+            const localVideo = document.getElementById('local-video');
+            const localPip = document.getElementById('local-pip');
+            const placeholder = document.getElementById('media-placeholder');
+            const pIcon = document.getElementById('placeholder-icon');
+            const pTitle = document.getElementById('placeholder-title');
+
+            if (callMode === 'video' && localStream) {
+                localVideo.srcObject = localStream;
+                localPip.classList.remove('hidden');
+                pIcon.setAttribute('data-lucide', 'video');
+                pTitle.textContent = 'മറ്റേ ആൾ വീഡിയോ കോളിൽ ചേരുന്നതിനായി കാത്തിരിക്കുന്നു...';
+            } else {
+                localVideo.srcObject = null;
+                localPip.classList.add('hidden');
+                pIcon.setAttribute('data-lucide', 'phone');
+                pTitle.textContent = 'വോയ്സ് കോൾ സജീവമാണ് • മറ്റേ ആൾക്കായി കാത്തിരിക്കുന്നു...';
+            }
+            placeholder.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // Immediately stops all tracks, closes PeerConnection, clears chat & resets UI
+        function endSession(showEndedNotice) {
+            stopCallTimer();
+
+            // Notify peer before closing signaling
+            if (signalingChannel && activeRoomCode) {
+                try {
+                    signalingChannel.postMessage({
+                        type: 'bye',
+                        sender: clientId,
+                        room: activeRoomCode
+                    });
+                } catch (_) {}
+            }
+
+            if (dataChannel) {
+                try { dataChannel.close(); } catch (_) {}
+                dataChannel = null;
+            }
+
+            if (peerConnection) {
+                try {
+                    peerConnection.ontrack = null;
+                    peerConnection.onicecandidate = null;
+                    peerConnection.onconnectionstatechange = null;
+                    peerConnection.ondatachannel = null;
+                    peerConnection.close();
+                } catch (_) {}
+                peerConnection = null;
+            }
+
+            if (signalingChannel) {
+                try { signalingChannel.close(); } catch (_) {}
+                signalingChannel = null;
+            }
+
+            // Immediately stop every audio & video track so camera/mic LED turns off right away
+            if (localStream) {
+                localStream.getTracks().forEach((track) => {
+                    track.stop();
+                    localStream.removeTrack(track);
+                });
+                localStream = null;
+            }
+
+            if (remoteStream) {
+                remoteStream.getTracks().forEach((track) => {
+                    track.stop();
+                });
+                remoteStream = null;
+            }
+
+            const localVideo = document.getElementById('local-video');
+            const remoteVideo = document.getElementById('remote-video');
+            const remoteAudio = document.getElementById('remote-audio');
+
+            localVideo.srcObject = null;
+            remoteVideo.srcObject = null;
+            remoteVideo.classList.add('hidden');
+            remoteAudio.srcObject = null;
+
+            // Clear ephemeral chat messages from memory & DOM immediately
+            clearEphemeralChat();
+
+            activeRoomCode = '';
+            clientId = null;
+            isConnectedPeer = false;
+            isMicMuted = false;
+            isCameraOff = false;
+
+            document.getElementById('call-stage').classList.add('hidden');
+            document.getElementById('call-stage').classList.remove('flex');
+            document.getElementById('setup-card').classList.remove('hidden');
+
+            setStatus('idle', 'തയ്യാർ');
+
+            if (showEndedNotice) {
+                showNotice('കോൾ അവസാനിപ്പിച്ചു. എല്ലാ മീഡിയയും ചാറ്റുകളും പൂർണ്ണമായും നീക്കം ചെയ്തു.');
             }
         }
 
-        function formatTicketNum(num) {
-            return String(num).padStart(4, '0');
-        }
+        // =========================================================================
+        // WEBRTC PEER CONNECTION & SIGNALING
+        // =========================================================================
+        function initPeerConnection() {
+            peerConnection = new RTCPeerConnection(ICE_SERVERS);
+            remoteStream = new MediaStream();
 
-        function showToast(message, type = 'success') {
-            const box = document.getElementById('toast-box');
-            const toast = document.createElement('div');
-            const colors = type === 'error'
-                ? 'bg-rose-950/95 border-rose-500 text-rose-200'
-                : type === 'info'
-                ? 'bg-slate-900/95 border-amber-500 text-amber-200'
-                : 'bg-emerald-950/95 border-emerald-500 text-emerald-200';
-            toast.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-bold backdrop-blur-md transition-all duration-300 ${colors}`;
-            toast.textContent = message;
-            box.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
+            const remoteAudio = document.getElementById('remote-audio');
+            remoteAudio.srcObject = remoteStream;
 
-        // ==================== COUNTDOWN TIMER ====================
-        function startCountdownTimer() {
-            // Set target 4 days, 18 hours from first visit or fixed rolling window
-            let targetTime = localStorage.getItem('alnoor_draw_target');
-            if (!targetTime || Number(targetTime) < Date.now()) {
-                targetTime = Date.now() + (4 * 86400 + 18 * 3600 + 45 * 60) * 1000;
-                localStorage.setItem('alnoor_draw_target', targetTime);
+            // Add local audio & video tracks
+            if (localStream) {
+                localStream.getTracks().forEach((track) => {
+                    peerConnection.addTrack(track, localStream);
+                });
             }
-            const updateClock = () => {
-                const diff = Math.max(0, Number(targetTime) - Date.now());
-                const d = Math.floor(diff / 86400000);
-                const h = Math.floor((diff % 86400000) / 3600000);
-                const m = Math.floor((diff % 3600000) / 60000);
-                const s = Math.floor((diff % 60000) / 1000);
-                document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
-                document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
-                document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
-                document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+
+            // Create ephemeral data channel for live notes
+            dataChannel = peerConnection.createDataChannel('ephemeral-chat', { ordered: true });
+            bindDataChannel(dataChannel);
+
+            peerConnection.ondatachannel = (event) => {
+                bindDataChannel(event.channel);
             };
-            updateClock();
-            setInterval(updateClock, 1000);
+
+            // Receive remote tracks
+            peerConnection.ontrack = (event) => {
+                event.streams[0].getTracks().forEach((track) => {
+                    remoteStream.addTrack(track);
+                });
+
+                const remoteVideo = document.getElementById('remote-video');
+                const placeholder = document.getElementById('media-placeholder');
+
+                if (event.track.kind === 'video') {
+                    remoteVideo.srcObject = remoteStream;
+                    remoteVideo.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                } else if (event.track.kind === 'audio') {
+                    remoteAudio.srcObject = remoteStream;
+                    if (callMode === 'voice') {
+                        document.getElementById('placeholder-title').textContent = 'വോയ്സ് കോൾ ബന്ധിപ്പിച്ചിരിക്കുന്നു';
+                        document.getElementById('placeholder-sub').textContent = 'നിങ്ങൾക്ക് ഇപ്പോൾ നേരിട്ട് സംസാരിക്കാം.';
+                    }
+                }
+            };
+
+            peerConnection.onicecandidate = (event) => {
+                if (event.candidate && signalingChannel) {
+                    signalingChannel.postMessage({
+                        type: 'ice-candidate',
+                        sender: clientId,
+                        room: activeRoomCode,
+                        candidate: event.candidate
+                    });
+                }
+            };
+
+            peerConnection.onconnectionstatechange = () => {
+                if (!peerConnection) return;
+                const state = peerConnection.connectionState;
+                if (state === 'connected') {
+                    isConnectedPeer = true;
+                    setStatus('connected', 'നേരിട്ട് ബന്ധിപ്പിച്ചു');
+                } else if (state === 'disconnected' || state === 'failed' || state === 'closed') {
+                    isConnectedPeer = false;
+                    if (activeRoomCode) {
+                        setStatus('connecting', 'കണക്ഷൻ പരിശോധിക്കുന്നു...');
+                    }
+                }
+            };
         }
 
-        // ==================== TAB SWITCHING ====================
-        function switchTab(tabName) {
-            ['buy', 'draw', 'etickets', 'admin'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`nav-${t}`);
-                btn.className = 'nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+        function initSignaling(roomCode) {
+            // Scoped strictly to the secret room passkey
+            const channelName = `private-couple-webrtc-${encodeURIComponent(roomCode)}`;
+            signalingChannel = new BroadcastChannel(channelName);
+
+            signalingChannel.onmessage = async (event) => {
+                const msg = event.data;
+                if (!msg || msg.sender === clientId || msg.room !== activeRoomCode) return;
+
+                try {
+                    if (msg.type === 'join') {
+                        // Create offer to connect peer-to-peer
+                        const offer = await peerConnection.createOffer();
+                        await peerConnection.setLocalDescription(offer);
+                        signalingChannel.postMessage({
+                            type: 'offer',
+                            sender: clientId,
+                            room: activeRoomCode,
+                            sdp: peerConnection.localDescription
+                        });
+                    } else if (msg.type === 'offer') {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                        const answer = await peerConnection.createAnswer();
+                        await peerConnection.setLocalDescription(answer);
+                        signalingChannel.postMessage({
+                            type: 'answer',
+                            sender: clientId,
+                            room: activeRoomCode,
+                            sdp: peerConnection.localDescription
+                        });
+                    } else if (msg.type === 'answer') {
+                        if (peerConnection.signalingState !== 'stable') {
+                            await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                        }
+                    } else if (msg.type === 'ice-candidate') {
+                        if (msg.candidate) {
+                            await peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
+                        }
+                    } else if (msg.type === 'bye') {
+                        showNotice('മറ്റേ ആൾ കോൾ കട്ട് ചെയ്തു.');
+                        endSession(false);
+                    }
+                } catch (err) {
+                    console.error('Signaling error:', err);
+                }
+            };
+
+            // Announce presence in the room
+            signalingChannel.postMessage({
+                type: 'join',
+                sender: clientId,
+                room: activeRoomCode
             });
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`nav-${tabName}`);
-            activeBtn.className = 'nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-md';
-
-            if (tabName === 'admin' && appState.adminUnlocked) {
-                renderAdminTable();
-            }
         }
 
-        // ==================== TICKET SELECTION & AUTO-PICK ====================
-        function handleDirectAdd() {
-            const input = document.getElementById('direct-ticket-input');
-            const num = parseInt(input.value, 10);
-            if (isNaN(num) || num < 1 || num > TOTAL_TICKETS) {
-                showToast('Please enter a valid number between 0001 and 5000.', 'error');
+        // =========================================================================
+        // CALL CONTROLS (MUTE / CAMERA)
+        // =========================================================================
+        function toggleMute() {
+            if (!localStream) return;
+            isMicMuted = !isMicMuted;
+            localStream.getAudioTracks().forEach((track) => {
+                track.enabled = !isMicMuted;
+            });
+            updateControlButtonsUI();
+        }
+
+        async function toggleCamera() {
+            if (!localStream) return;
+
+            const videoTracks = localStream.getVideoTracks();
+            if (videoTracks.length === 0 && isCameraOff) {
+                // If started in voice mode, allow turning camera on dynamically
+                try {
+                    const camStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+                    });
+                    const newVideoTrack = camStream.getVideoTracks()[0];
+                    localStream.addTrack(newVideoTrack);
+                    if (peerConnection) {
+                        peerConnection.addTrack(newVideoTrack, localStream);
+                    }
+                    document.getElementById('local-video').srcObject = localStream;
+                    document.getElementById('local-pip').classList.remove('hidden');
+                    isCameraOff = false;
+                } catch (_) {
+                    showNotice('ക്യാമറ ഓൺ ചെയ്യാൻ കഴിഞ്ഞില്ല.');
+                }
+                updateControlButtonsUI();
                 return;
             }
-            if (appState.soldTickets[num]) {
-                showToast(`Ticket #${formatTicketNum(num)} is already SOLD! Try another.`, 'error');
-                return;
+
+            isCameraOff = !isCameraOff;
+            videoTracks.forEach((track) => {
+                track.enabled = !isCameraOff;
+            });
+            document.getElementById('local-pip').classList.toggle('hidden', isCameraOff);
+            updateControlButtonsUI();
+        }
+
+        function updateControlButtonsUI() {
+            const muteIcon = document.getElementById('mute-icon');
+            const muteLabel = document.getElementById('mute-label');
+            const cameraIcon = document.getElementById('camera-icon');
+            const cameraLabel = document.getElementById('camera-label');
+
+            if (isMicMuted) {
+                muteIcon.setAttribute('data-lucide', 'mic-off');
+                muteIcon.className = 'w-4 h-4 text-rosewarm';
+                muteLabel.textContent = 'മൈക്ക് ഓഫ്';
+            } else {
+                muteIcon.setAttribute('data-lucide', 'mic');
+                muteIcon.className = 'w-4 h-4 text-sage';
+                muteLabel.textContent = 'മൈക്ക് ഓൺ';
             }
-            if (appState.selectedTickets.includes(num)) {
-                showToast(`Ticket #${formatTicketNum(num)} is already in your cart.`, 'info');
-                return;
+
+            if (isCameraOff) {
+                cameraIcon.setAttribute('data-lucide', 'video-off');
+                cameraIcon.className = 'w-4 h-4 text-rosewarm';
+                cameraLabel.textContent = 'ക്യാമറ ഓഫ്';
+            } else {
+                cameraIcon.setAttribute('data-lucide', 'video');
+                cameraIcon.className = 'w-4 h-4 text-ink';
+                cameraLabel.textContent = 'ക്യാമറ ഓൺ';
             }
-            appState.selectedTickets.push(num);
-            appState.selectedTickets.sort((a, b) => a - b);
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // EPHEMERAL LIVE TEXT NOTES (NEVER STORED)
+        // =========================================================================
+        function bindDataChannel(channel) {
+            channel.onmessage = (event) => {
+                try {
+                    const payload = JSON.parse(event.data);
+                    if (payload && payload.kind === 'note' && typeof payload.text === 'string') {
+                        appendChatBubble(payload.text, 'peer');
+                    }
+                } catch (_) {}
+            };
+        }
+
+        function sendEphemeralMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendChatBubble(text, 'self');
             input.value = '';
 
-            // Jump grid page to that ticket
-            appState.currentPage = Math.floor((num - 1) / PAGE_SIZE);
-            renderRangeTabs();
-            renderTicketGrid();
-            updateCartUI();
-            showToast(`Added Ticket #${formatTicketNum(num)} to your selection!`);
-        }
+            const packet = JSON.stringify({ kind: 'note', text });
 
-        function autoPickTickets(count) {
-            const available = [];
-            for (let i = 1; i <= TOTAL_TICKETS; i++) {
-                if (!appState.soldTickets[i] && !appState.selectedTickets.includes(i)) {
-                    available.push(i);
-                }
-            }
-            if (available.length === 0) {
-                showToast('No available tickets left to auto-pick!', 'error');
-                return;
-            }
-            const toPick = Math.min(count, available.length);
-            const picked = [];
-            for (let k = 0; k < toPick; k++) {
-                const randIdx = Math.floor(Math.random() * available.length);
-                const chosen = available.splice(randIdx, 1)[0];
-                appState.selectedTickets.push(chosen);
-                picked.push(chosen);
-            }
-            appState.selectedTickets.sort((a, b) => a - b);
-
-            if (picked.length > 0) {
-                appState.currentPage = Math.floor((picked[0] - 1) / PAGE_SIZE);
-                renderRangeTabs();
-            }
-            renderTicketGrid();
-            updateCartUI();
-            showToast(`🎲 Auto-picked ${toPick} lucky ticket${toPick > 1 ? 's' : ''}!`);
-        }
-
-        function toggleTicket(num) {
-            if (appState.soldTickets[num]) return;
-            const idx = appState.selectedTickets.indexOf(num);
-            if (idx > -1) {
-                appState.selectedTickets.splice(idx, 1);
-            } else {
-                appState.selectedTickets.push(num);
-                appState.selectedTickets.sort((a, b) => a - b);
-            }
-            renderTicketGrid();
-            updateCartUI();
-        }
-
-        function clearSelectedTickets() {
-            appState.selectedTickets = [];
-            renderTicketGrid();
-            updateCartUI();
-        }
-
-        function updateCartUI() {
-            const count = appState.selectedTickets.length;
-            const totalSar = count * TICKET_PRICE;
-
-            document.getElementById('cart-count-badge').textContent = count;
-            document.getElementById('cart-total-sar').textContent = totalSar.toLocaleString();
-            document.getElementById('btn-proceed-checkout').disabled = count === 0;
-            document.getElementById('btn-clear-cart').classList.toggle('hidden', count === 0);
-
-            const container = document.getElementById('selected-chips-container');
-            if (count === 0) {
-                container.innerHTML = `<span class="text-xs text-slate-500 italic">No tickets selected yet. Enter a number above, tap Auto Pick, or click any golden ticket below.</span>`;
-                return;
-            }
-            container.innerHTML = appState.selectedTickets.map(num => `
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg gold-gradient text-slate-950 font-mono font-black text-xs shadow">
-                    #${formatTicketNum(num)}
-                    <button onclick="toggleTicket(${num})" class="hover:text-rose-800 font-black ml-0.5" title="Remove">×</button>
-                </span>
-            `).join('');
-        }
-
-        // ==================== 5,000 TICKET GRID & PAGINATION ====================
-        function renderRangeTabs() {
-            const container = document.getElementById('range-tabs-container');
-            const totalPages = Math.ceil(TOTAL_TICKETS / PAGE_SIZE);
-            let html = '';
-            for (let p = 0; p < totalPages; p++) {
-                const start = p * PAGE_SIZE + 1;
-                const end = (p + 1) * PAGE_SIZE;
-                const active = p === appState.currentPage;
-                html += `
-                    <button onclick="changeGridPage(${p})"
-                        class="px-3 py-1.5 rounded-xl font-mono text-xs font-bold whitespace-nowrap transition ${
-                            active
-                                ? 'bg-amber-500 text-slate-950 shadow'
-                                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-                        }">
-                        #${formatTicketNum(start)}-${formatTicketNum(end)}
-                    </button>
-                `;
-            }
-            container.innerHTML = html;
-        }
-
-        function changeGridPage(page) {
-            appState.currentPage = page;
-            renderRangeTabs();
-            renderTicketGrid();
-        }
-
-        function renderTicketGrid() {
-            const grid = document.getElementById('tickets-grid');
-            const filter = document.getElementById('grid-status-filter').value;
-            const start = appState.currentPage * PAGE_SIZE + 1;
-            const end = Math.min((appState.currentPage + 1) * PAGE_SIZE, TOTAL_TICKETS);
-
-            let html = '';
-            for (let i = start; i <= end; i++) {
-                const isSold = Boolean(appState.soldTickets[i]);
-                const isSelected = appState.selectedTickets.includes(i);
-
-                if (filter === 'available' && isSold) continue;
-                if (filter === 'sold' && !isSold) continue;
-
-                const label = `#${formatTicketNum(i)}`;
-                if (isSold) {
-                    html += `
-                        <button disabled title="Sold to ${appState.soldTickets[i].name}"
-                            class="py-2.5 px-1 rounded-xl bg-slate-900/50 border border-slate-800/80 text-slate-600 font-mono text-xs font-bold cursor-not-allowed flex flex-col items-center">
-                            <span>${label}</span>
-                            <span class="text-[9px] uppercase tracking-wider text-rose-500/70">SOLD</span>
-                        </button>
-                    `;
-                } else if (isSelected) {
-                    html += `
-                        <button onclick="toggleTicket(${i})"
-                            class="py-2.5 px-1 rounded-xl gold-gradient text-slate-950 font-mono text-xs font-black shadow-md shadow-amber-500/20 transform scale-105 transition flex flex-col items-center">
-                            <span>${label}</span>
-                            <span class="text-[9px] uppercase font-extrabold">PICKED</span>
-                        </button>
-                    `;
-                } else {
-                    html += `
-                        <button onclick="toggleTicket(${i})"
-                            class="py-2.5 px-1 rounded-xl bg-slate-950 hover:bg-amber-500/15 border border-amber-500/25 hover:border-amber-400 text-amber-200 font-mono text-xs font-bold transition active:scale-95 flex flex-col items-center">
-                            <span>${label}</span>
-                            <span class="text-[9px] text-emerald-400/90">20 SAR</span>
-                        </button>
-                    `;
-                }
-            }
-            grid.innerHTML = html || `<div class="col-span-full text-center py-8 text-slate-500 text-sm">No tickets match this filter in this range.</div>`;
-        }
-
-        // ==================== DASHBOARD METRICS ====================
-        function updateDashboardMetrics() {
-            const soldCount = Object.keys(appState.soldTickets).length;
-            const totalPool = soldCount * TICKET_PRICE;
-            const maxPool = TOTAL_TICKETS * TICKET_PRICE;
-            const pctSold = ((soldCount / TOTAL_TICKETS) * 100).toFixed(1);
-
-            const p1 = Math.floor((totalPool * appState.percentages.p1) / 100);
-            const p2 = Math.floor((totalPool * appState.percentages.p2) / 100);
-            const p3 = Math.floor((totalPool * appState.percentages.p3) / 100);
-
-            const t1 = Math.floor((maxPool * appState.percentages.p1) / 100);
-            const t2 = Math.floor((maxPool * appState.percentages.p2) / 100);
-            const t3 = Math.floor((maxPool * appState.percentages.p3) / 100);
-
-            document.getElementById('stat-sold-count').textContent = soldCount.toLocaleString();
-            document.getElementById('stat-sold-pct').textContent = `${pctSold}%`;
-            document.getElementById('stat-progress-bar').style.width = `${pctSold}%`;
-            document.getElementById('stat-total-pool').textContent = totalPool.toLocaleString();
-
-            document.getElementById('badge-pct-1').textContent = `${appState.percentages.p1}%`;
-            document.getElementById('badge-pct-2').textContent = `${appState.percentages.p2}%`;
-            document.getElementById('badge-pct-3').textContent = `${appState.percentages.p3}%`;
-
-            document.getElementById('stat-prize-1').textContent = p1.toLocaleString();
-            document.getElementById('stat-prize-2').textContent = p2.toLocaleString();
-            document.getElementById('stat-prize-3').textContent = p3.toLocaleString();
-
-            document.getElementById('target-prize-1').textContent = `${t1.toLocaleString()} SAR`;
-            document.getElementById('target-prize-2').textContent = `${t2.toLocaleString()} SAR`;
-            document.getElementById('target-prize-3').textContent = `${t3.toLocaleString()} SAR`;
-
-            // Sync Live Draw page buttons & eligible count
-            document.getElementById('draw-eligible-count').textContent = soldCount.toLocaleString();
-            document.getElementById('btn-prize-1').textContent = p1.toLocaleString();
-            document.getElementById('btn-prize-2').textContent = p2.toLocaleString();
-            document.getElementById('btn-prize-3').textContent = p3.toLocaleString();
-            document.getElementById('podium-amount-1').textContent = `${p1.toLocaleString()} SAR`;
-            document.getElementById('podium-amount-2').textContent = `${p2.toLocaleString()} SAR`;
-            document.getElementById('podium-amount-3').textContent = `${p3.toLocaleString()} SAR`;
-        }
-
-        // ==================== CHECKOUT & E-TICKET GENERATION ====================
-        function openCheckoutModal() {
-            const count = appState.selectedTickets.length;
-            if (count === 0) return;
-            const total = count * TICKET_PRICE;
-
-            document.getElementById('chk-count').textContent = count;
-            document.getElementById('chk-ticket-list').textContent = appState.selectedTickets.map(n => `#${formatTicketNum(n)}`).join(', ');
-            document.getElementById('chk-total-sar').textContent = total.toLocaleString();
-            document.getElementById('chk-btn-sar').textContent = total.toLocaleString();
-
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeCheckoutModal() {
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function processPayment(e) {
-            e.preventDefault();
-            const name = document.getElementById('chk-name').value.trim();
-            const phone = document.getElementById('chk-phone').value.trim();
-            const email = document.getElementById('chk-email').value.trim();
-            const method = document.querySelector('input[name="pay_method"]:checked').value;
-
-            if (!name || !phone || appState.selectedTickets.length === 0) return;
-
-            // Verify none of the selected tickets were taken
-            for (const num of appState.selectedTickets) {
-                if (appState.soldTickets[num]) {
-                    showToast(`Ticket #${formatTicketNum(num)} is no longer available!`, 'error');
-                    return;
-                }
-            }
-
-            const now = new Date();
-            const timestamp = now.toLocaleString('en-GB', {
-                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-            const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-            const purchased = [...appState.selectedTickets];
-
-            purchased.forEach(num => {
-                appState.soldTickets[num] = {
-                    name,
-                    phone,
-                    email,
-                    method,
-                    timestamp,
-                    orderId
-                };
-            });
-
-            appState.selectedTickets = [];
-            saveState();
-            closeCheckoutModal();
-            updateCartUI();
-            renderTicketGrid();
-            updateDashboardMetrics();
-
-            showETicketPass({
-                name,
-                phone,
-                method,
-                timestamp,
-                orderId,
-                tickets: purchased
-            });
-            showToast('Payment Confirmed! Your Golden E-Ticket is ready.');
-        }
-
-        function generateDeterministicQR(seedText) {
-            // Generates a crisp 21x21 SVG QR matrix with standard finder patterns
-            let hash = 2166136261;
-            for (let i = 0; i < seedText.length; i++) {
-                hash ^= seedText.charCodeAt(i);
-                hash = Math.imul(hash, 16777619);
-            }
-            const size = 21;
-            let rects = '';
-            const isFinder = (r, c) =>
-                (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    let filled = false;
-                    if (isFinder(r, c)) {
-                        const lr = r >= size - 7 ? r - (size - 7) : r;
-                        const lc = c >= size - 7 ? c - (size - 7) : c;
-                        filled = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-                    } else {
-                        hash = (hash * 1664525 + 1013904223) >>> 0;
-                        filled = ((hash >>> (c % 16)) & 1) === 1;
-                    }
-                    if (filled) {
-                        rects += `<rect x="${c * 4}" y="${r * 4}" width="4" height="4" fill="#080B14"/>`;
-                    }
-                }
-            }
-            return `<svg width="84" height="84" viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
-        }
-
-        function showETicketPass(data) {
-            document.getElementById('et-name').textContent = data.name;
-            document.getElementById('et-phone').textContent = data.phone;
-            document.getElementById('et-meta').textContent = `${data.method} • ${data.timestamp}`;
-            document.getElementById('et-total-paid').textContent = `Paid: ${(data.tickets.length * TICKET_PRICE).toLocaleString()} SAR`;
-            document.getElementById('et-qr-container').innerHTML = generateDeterministicQR(`${data.orderId}|${data.phone}|${data.tickets.join(',')}`);
-
-            document.getElementById('et-numbers-grid').innerHTML = data.tickets.map(n => `
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-black text-xs">
-                    #${formatTicketNum(n)}
-                </span>
-            `).join('');
-
-            const modal = document.getElementById('eticket-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeETicketModal() {
-            const modal = document.getElementById('eticket-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // ==================== MY E-TICKETS PUBLIC LOOKUP ====================
-        function lookupMyTickets() {
-            const q = document.getElementById('lookup-query-input').value.trim().toLowerCase();
-            const container = document.getElementById('lookup-results-container');
-            if (!q) {
-                showToast('Please enter a mobile number or ticket number.', 'error');
-                return;
-            }
-
-            const matches = [];
-            for (const [numStr, info] of Object.entries(appState.soldTickets)) {
-                const formatted = formatTicketNum(numStr);
-                if (
-                    info.phone.toLowerCase().includes(q) ||
-                    formatted.includes(q) ||
-                    numStr === q ||
-                    info.name.toLowerCase().includes(q)
-                ) {
-                    matches.push({ num: Number(numStr), ...info });
-                }
-            }
-
-            if (matches.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-rose-400 text-sm border border-rose-500/30 bg-rose-950/20 rounded-2xl">No E-Tickets found matching "${q}".</div>`;
-                return;
-            }
-
-            // Group by buyer phone + name
-            const grouped = {};
-            matches.forEach(m => {
-                const key = `${m.name}|${m.phone}`;
-                if (!grouped[key]) grouped[key] = { ...m, tickets: [] };
-                grouped[key].tickets.push(m.num);
-            });
-
-            container.innerHTML = Object.values(grouped).map(g => {
-                g.tickets.sort((a, b) => a - b);
-                return `
-                    <div class="bg-slate-950 border border-amber-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <div class="text-xs text-emerald-400 font-bold mb-0.5">✓ Verified Official Entry</div>
-                            <div class="text-base font-black text-white">${g.name} <span class="text-xs font-mono text-slate-400">(${maskPhone(g.phone)})</span></div>
-                            <div class="flex flex-wrap gap-1.5 mt-2.5">
-                                ${g.tickets.map(n => `<span class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-xs">#${formatTicketNum(n)}</span>`).join('')}
-                            </div>
-                        </div>
-                        <button onclick='showETicketPass(${JSON.stringify({ name: g.name, phone: g.phone, method: g.method, timestamp: g.timestamp, orderId: g.orderId || "VERIFIED", tickets: g.tickets })})'
-                            class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-black text-xs whitespace-nowrap hover:brightness-110 transition">
-                            View E-Ticket Pass
-                        </button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function maskPhone(phone) {
-            if (!phone || phone.length < 6) return phone;
-            return phone.slice(0, 4) + '****' + phone.slice(-3);
-        }
-
-        // ==================== LIVE LUCKY DRAW ENGINE ====================
-        function startLuckyDraw(tier) {
-            if (isDrawing) return;
-            if (appState.winners[tier]) {
-                showToast(`Prize Tier #${tier} has already been drawn!`, 'info');
-                return;
-            }
-
-            const soldNums = Object.keys(appState.soldTickets).map(Number);
-            const alreadyWon = Object.values(appState.winners).filter(Boolean).map(w => w.ticket);
-            const eligible = soldNums.filter(n => !alreadyWon.includes(n));
-
-            if (eligible.length === 0) {
-                showToast('No sold tickets available to draw! Purchase or simulate tickets first.', 'error');
-                return;
-            }
-
-            isDrawing = true;
-            const tierLabel = tier === 1 ? '1ST GRAND PRIZE' : tier === 2 ? '2ND PRIZE' : '3RD PRIZE';
-            document.getElementById('draw-status-label').textContent = `SPINNING FOR ${tierLabel}...`;
-            document.getElementById('drum-winner-banner').textContent = 'Good luck everyone!';
-
-            let ticks = 0;
-            const maxTicks = 36;
-            const interval = setInterval(() => {
-                const randomPreview = eligible[Math.floor(Math.random() * eligible.length)];
-                setDrumDigits(formatTicketNum(randomPreview));
-                ticks++;
-                if (ticks >= maxTicks) {
-                    clearInterval(interval);
-                    finalizeWinner(tier, eligible);
-                }
-            }, 65);
-        }
-
-        function setDrumDigits(fourCharStr) {
-            for (let i = 0; i < 4; i++) {
-                document.getElementById(`drum-digit-${i + 1}`).textContent = fourCharStr[i];
+            if (dataChannel && dataChannel.readyState === 'open') {
+                dataChannel.send(packet);
+            } else if (signalingChannel && activeRoomCode) {
+                signalingChannel.postMessage({
+                    type: 'ephemeral-note',
+                    sender: clientId,
+                    room: activeRoomCode,
+                    text
+                });
             }
         }
 
-        function finalizeWinner(tier, eligible) {
-            const winningTicket = eligible[Math.floor(Math.random() * eligible.length)];
-            const buyer = appState.soldTickets[winningTicket];
-            const totalPool = Object.keys(appState.soldTickets).length * TICKET_PRICE;
-            const pct = tier === 1 ? appState.percentages.p1 : tier === 2 ? appState.percentages.p2 : appState.percentages.p3;
-            const prizeWon = Math.floor((totalPool * pct) / 100);
+        function appendChatBubble(text, sender) {
+            const list = document.getElementById('chat-messages');
+            const emptyMsg = document.getElementById('chat-empty');
+            if (emptyMsg) emptyMsg.remove();
 
-            setDrumDigits(formatTicketNum(winningTicket));
-            appState.winners[tier] = {
-                ticket: winningTicket,
-                name: buyer.name,
-                phone: buyer.phone,
-                prize: prizeWon
-            };
-            saveState();
-            isDrawing = false;
+            const bubble = document.createElement('div');
+            bubble.className = sender === 'self'
+                ? 'self-end max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-rosewarm text-white text-xs sm:text-sm'
+                : 'self-start max-w-[82%] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white border border-warmborder text-ink text-xs sm:text-sm';
+            bubble.textContent = text;
+            list.appendChild(bubble);
+            list.scrollTop = list.scrollHeight;
+        }
 
-            document.getElementById('draw-status-label').textContent = '🎉 OFFICIAL WINNER CONFIRMED!';
-            document.getElementById('drum-winner-banner').innerHTML = `
-                Ticket <span class="text-amber-400 font-mono">#${formatTicketNum(winningTicket)}</span> — <span class="text-white">${buyer.name}</span> won <span class="text-amber-400">${prizeWon.toLocaleString()} SAR</span>!
-            `;
-
-            renderPodium();
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 130, spread: 80, origin: { y: 0.6 } });
+        function clearEphemeralChat() {
+            const list = document.getElementById('chat-messages');
+            const input = document.getElementById('chat-input');
+            if (input) input.value = '';
+            if (list) {
+                list.innerHTML = '<p id="chat-empty" class="text-xs text-subink text-center my-auto py-2">സംസാരത്തിനിടയിൽ ചെറിയ സന്ദേശങ്ങൾ ഇവിടെ അയക്കാം.</p>';
             }
         }
 
-        function renderPodium() {
-            [1, 2, 3].forEach(tier => {
-                const w = appState.winners[tier];
-                const body = document.getElementById(`podium-body-${tier}`);
-                const btn = document.getElementById(`btn-draw-${tier}`);
-                if (w) {
-                    btn.disabled = true;
-                    body.innerHTML = `
-                        <div class="py-2">
-                            <div class="inline-block px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-mono font-black text-2xl mb-2">
-                                #${formatTicketNum(w.ticket)}
-                            </div>
-                            <div class="text-base font-black text-white">${w.name}</div>
-                            <div class="text-xs font-mono text-slate-400 mt-0.5">${maskPhone(w.phone)}</div>
-                            <div class="mt-2 text-sm font-black text-emerald-400">Won ${w.prize.toLocaleString()} SAR</div>
-                        </div>
-                    `;
-                } else {
-                    btn.disabled = false;
-                    body.innerHTML = `<div class="py-6 text-center text-slate-500 text-sm">Awaiting Draw...</div>`;
-                }
-            });
+        // =========================================================================
+        // CALL TIMER & PAGE UNLOAD CLEANUP
+        // =========================================================================
+        function startCallTimer() {
+            stopCallTimer();
+            callSeconds = 0;
+            updateTimerLabel();
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                updateTimerLabel();
+            }, 1000);
         }
 
-        // ==================== ADMIN PORTAL ====================
-        function unlockAdmin() {
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === ADMIN_PIN) {
-                appState.adminUnlocked = true;
-                document.getElementById('admin-lock-screen').classList.add('hidden');
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-
-                // Populate saved config fields
-                document.getElementById('cfg-pct-1').value = appState.percentages.p1;
-                document.getElementById('cfg-pct-2').value = appState.percentages.p2;
-                document.getElementById('cfg-pct-3').value = appState.percentages.p3;
-                document.getElementById('cfg-moyasar-key').value = appState.config.moyasarKey || '';
-                document.getElementById('cfg-firebase-json').value = appState.config.firebaseJson || '';
-                updateGatewayBadge();
-                renderAdminTable();
-                showToast('Admin Portal Unlocked.');
-            } else {
-                showToast('Incorrect PIN! Default PIN is 1234.', 'error');
+        function stopCallTimer() {
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+                callTimerInterval = null;
             }
+            callSeconds = 0;
+            updateTimerLabel();
         }
 
-        function updateGatewayBadge() {
-            const badge = document.getElementById('gateway-mode-badge');
-            if (appState.config.moyasarKey && appState.config.moyasarKey.startsWith('pk_')) {
-                badge.textContent = 'Mode: Moyasar Live Key Configured';
-                badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold';
-            } else {
-                badge.textContent = 'Mode: Instant Demo Checkout';
-                badge.className = 'px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-extrabold';
-            }
+        function updateTimerLabel() {
+            const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+            const secs = String(callSeconds % 60).padStart(2, '0');
+            document.getElementById('call-timer').textContent = `${mins}:${secs}`;
         }
 
-        function savePrizePercentages() {
-            const p1 = parseInt(document.getElementById('cfg-pct-1').value, 10) || 0;
-            const p2 = parseInt(document.getElementById('cfg-pct-2').value, 10) || 0;
-            const p3 = parseInt(document.getElementById('cfg-pct-3').value, 10) || 0;
-            if (p1 + p2 + p3 > 100) {
-                showToast('Combined prize percentages cannot exceed 100%.', 'error');
-                return;
-            }
-            appState.percentages = { p1, p2, p3 };
-            saveState();
-            updateDashboardMetrics();
-            showToast('Prize percentages updated!');
-        }
-
-        function saveIntegrationConfig() {
-            appState.config.moyasarKey = document.getElementById('cfg-moyasar-key').value.trim();
-            appState.config.firebaseJson = document.getElementById('cfg-firebase-json').value.trim();
-            saveState();
-            updateGatewayBadge();
-            showToast('Gateway & Cloud settings saved!');
-        }
-
-        function simulateSales(batchCount) {
-            const available = [];
-            for (let i = 1; i <= TOTAL_TICKETS; i++) {
-                if (!appState.soldTickets[i]) available.push(i);
-            }
-            if (available.length === 0) {
-                showToast('All 5,000 tickets are already sold!', 'info');
-                return;
-            }
-            const count = Math.min(batchCount, available.length);
-            const sampleNames = [
-                'Mohammed Al-Qahtani', 'Faisal Al-Harbi', 'Omar Al-Zahrani', 'Khalid Al-Otaibi',
-                'Tariq Al-Ghamdi', 'Saud Al-Dosari', 'Nasser Al-Subaie', 'Yousef Al-Shehri',
-                'Ahmed Al-Maliki', 'Rakan Al-Mutairi', 'Majed Al-Shammari', 'Bader Al-Anazi'
-            ];
-            const methods = ['Mada Card', 'Apple Pay', 'Visa / Mastercard', 'STC Pay'];
-            const nowStr = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-            for (let i = 0; i < count; i++) {
-                const idx = Math.floor(Math.random() * available.length);
-                const tNum = available.splice(idx, 1)[0];
-                const name = sampleNames[Math.floor(Math.random() * sampleNames.length)];
-                const phone = '+966 5' + Math.floor(10000000 + Math.random() * 89999999);
-                const method = methods[Math.floor(Math.random() * methods.length)];
-                appState.soldTickets[tNum] = {
-                    name,
-                    phone,
-                    email: '',
-                    method,
-                    timestamp: nowStr,
-                    orderId: 'SIM-' + Math.floor(100000 + Math.random() * 900000)
-                };
-                // Remove from user cart if selected
-                const selIdx = appState.selectedTickets.indexOf(tNum);
-                if (selIdx > -1) appState.selectedTickets.splice(selIdx, 1);
-            }
-
-            saveState();
-            updateCartUI();
-            renderTicketGrid();
-            updateDashboardMetrics();
-            renderAdminTable();
-            showToast(`Simulated +${count} sold tickets (+${(count * TICKET_PRICE).toLocaleString()} SAR)!`);
-        }
-
-        function renderAdminTable() {
-            const tbody = document.getElementById('admin-buyers-tbody');
-            const query = document.getElementById('admin-search-input').value.trim().toLowerCase();
-            const entries = Object.entries(appState.soldTickets)
-                .map(([num, info]) => ({ num: Number(num), ...info }))
-                .sort((a, b) => a.num - b.num);
-
-            document.getElementById('admin-table-count').textContent = entries.length.toLocaleString();
-
-            const filtered = query
-                ? entries.filter(e =>
-                    formatTicketNum(e.num).includes(query) ||
-                    e.name.toLowerCase().includes(query) ||
-                    e.phone.toLowerCase().includes(query)
-                )
-                : entries;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">No sold ticket records found.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.slice(0, 300).map(e => `
-                <tr class="hover:bg-slate-900/70 transition">
-                    <td class="py-2.5 px-4 font-mono font-black text-amber-400">#${formatTicketNum(e.num)}</td>
-                    <td class="py-2.5 px-4 font-bold text-white">${e.name}</td>
-                    <td class="py-2.5 px-4 font-mono text-slate-300">${e.phone}</td>
-                    <td class="py-2.5 px-4 text-slate-300">${e.method}</td>
-                    <td class="py-2.5 px-4 font-mono font-bold text-emerald-400">20 SAR</td>
-                    <td class="py-2.5 px-4 text-slate-400">${e.timestamp}</td>
-                </tr>
-            `).join('');
-        }
-
-        function exportCSV() {
-            const entries = Object.entries(appState.soldTickets)
-                .map(([num, info]) => ({ num: Number(num), ...info }))
-                .sort((a, b) => a.num - b.num);
-
-            if (entries.length === 0) {
-                showToast('No sold tickets available to export.', 'error');
-                return;
-            }
-
-            const header = ['Ticket Number', 'Buyer Name', 'Mobile Number', 'Payment Method', 'Amount (SAR)', 'Timestamp'];
-            const rows = entries.map(e => [
-                `#${formatTicketNum(e.num)}`,
-                `"${e.name.replace(/"/g, '""')}"`,
-                `"${e.phone}"`,
-                `"${e.method}"`,
-                TICKET_PRICE,
-                `"${e.timestamp}"`
-            ]);
-            const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `AlNoor_Grand_Draw_Buyers_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`Exported ${entries.length} records to CSV!`);
-        }
-
-        function resetDrawOnly() {
-            appState.winners = { 1: null, 2: null, 3: null };
-            saveState();
-            setDrumDigits('0000');
-            document.getElementById('draw-status-label').textContent = 'READY TO SPIN';
-            document.getElementById('drum-winner-banner').textContent = 'Select a prize tier below to start the draw';
-            renderPodium();
-            showToast('Draw winners reset. Sold tickets remain intact.', 'info');
-        }
-
-        function confirmFullReset() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.getElementById('confirm-yes-btn').onclick = () => {
-                appState.soldTickets = {};
-                appState.selectedTickets = [];
-                appState.winners = { 1: null, 2: null, 3: null };
-                saveState();
-                closeConfirmModal();
-                setDrumDigits('0000');
-                updateCartUI();
-                renderTicketGrid();
-                updateDashboardMetrics();
-                renderPodium();
-                renderAdminTable();
-                showToast('All draw data has been completely reset.', 'info');
-            };
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+        // Clean up immediately when closing or leaving the page
+        window.addEventListener('beforeunload', () => {
+            endSession(false);
+        });
     </script>
 </body>
 </html>
