@@ -1,38 +1,41 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>സ്വകാര്യ വോയ്സ് &amp; വീഡിയോ കോൾ</title>
+    <meta name="theme-color" content="#F8FAFC" />
+    <title>Private Call</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Malayalam & Clean Sans Fonts -->
+    <!-- Clean Rounded Typography: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- PeerJS Cloud Signaling & WebRTC Wrapper -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Noto Sans Malayalam', 'Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        warmbg: '#FAF7F5',
-                        warmcard: '#FFFFFF',
-                        warmborder: '#ECE5E0',
-                        rosewarm: '#E15A64',
-                        rosemuted: '#FDF2F3',
-                        sage: '#2A8C6A',
-                        sagemuted: '#EFFAF5',
-                        ink: '#231F20',
-                        subink: '#6E6566',
+                        surface: '#F8FAFC',
+                        card: '#FFFFFF',
+                        borderline: '#E2E8F0',
+                        indigo: '#4F46E5',
+                        emerald: '#10B981',
+                        rose: '#F43F5E',
+                        ink: '#0F172A',
+                        muted: '#64748B',
                     },
                 },
             },
@@ -46,495 +49,949 @@
         }
 
         html, body {
-            background-color: #FAF7F5;
-            color: #231F20;
-            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-family: 'Inter', sans-serif;
             min-height: 100dvh;
             overflow-x: hidden;
         }
 
-        .calm-card {
+        .clean-card {
             background: #FFFFFF;
-            border: 1px solid #ECE5E0;
-            box-shadow: 0 10px 30px -10px rgba(35, 31, 32, 0.06);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.06);
         }
 
-        .tactile-btn {
-            transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        .press-btn {
+            transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
         }
 
-        .tactile-btn:active:not(:disabled) {
+        .press-btn:active:not(:disabled) {
             transform: scale(0.96);
         }
 
-        /* Mirror local selfie preview naturally */
         .mirror-video {
             transform: scaleX(-1);
         }
 
-        /* Custom subtle scrollbar for ephemeral chat */
-        .ephemeral-scroll::-webkit-scrollbar {
+        @keyframes softPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.85;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 0.45;
+            }
+        }
+
+        .avatar-pulse {
+            animation: softPulse 2.2s ease-in-out infinite;
+        }
+
+        .note-scroll::-webkit-scrollbar {
             width: 5px;
         }
-        .ephemeral-scroll::-webkit-scrollbar-thumb {
-            background: #DDD3CC;
+        .note-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
             border-radius: 9999px;
         }
     </style>
 </head>
-<body class="min-h-dvh flex flex-col justify-between px-4 py-5 sm:py-8">
+<body class="min-h-dvh flex flex-col justify-between px-4 py-6 sm:py-9">
 
     <!-- Top Header -->
-    <header class="w-full max-w-2xl mx-auto flex items-center justify-between gap-3 mb-5">
+    <header class="w-full max-w-md mx-auto flex items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-rosemuted border border-rosewarm/20 text-rosewarm flex items-center justify-center shrink-0">
-                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+            <div class="w-10 h-10 rounded-2xl bg-indigo/10 text-indigo flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <div>
-                <h1 class="text-lg sm:text-xl font-bold text-ink leading-snug">സ്വകാര്യ സംസാരം</h1>
-                <p class="text-xs text-subink">നിങ്ങൾ രണ്ടുപേർക്ക് മാത്രം • ഡാറ്റ സേവ് ചെയ്യില്ല</p>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-ink leading-tight">Private Call</h1>
+                <p class="text-xs text-muted font-medium">Direct peer-to-peer &bull; Zero data saved</p>
             </div>
         </div>
 
-        <!-- Connection Status Pill -->
-        <div id="status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-warmborder text-xs font-medium text-subink shrink-0">
-            <span id="status-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-            <span id="status-text">തയ്യാർ</span>
+        <!-- Global Connection Badge -->
+        <div id="global-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-borderline text-xs font-semibold text-muted shrink-0">
+            <span id="global-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+            <span id="global-status">Ready</span>
         </div>
     </header>
 
-    <!-- Notice / Alert Banner (No browser alert() used) -->
-    <div id="notice-banner" class="hidden w-full max-w-2xl mx-auto mb-4 px-4 py-3 rounded-2xl bg-rosemuted border border-rosewarm/30 text-rosewarm text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-            <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-            <span id="notice-text"></span>
+    <!-- Status / Error Banner (Zero browser alert() used) -->
+    <div id="banner" class="hidden w-full max-w-md mx-auto mb-4 px-4 py-3 rounded-2xl bg-rose/10 border border-rose/25 text-rose text-xs font-semibold flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="banner-text"></span>
         </div>
-        <button type="button" onclick="hideNotice()" aria-label="അടയ്ക്കുക" class="p-1 rounded-lg hover:bg-rosewarm/10">
-            <i data-lucide="x" class="w-4 h-4"></i>
+        <button type="button" onclick="hideBanner()" aria-label="Dismiss" class="p-1 rounded-lg hover:bg-rose/10">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
         </button>
     </div>
 
-    <!-- Main Content Area -->
-    <main class="w-full max-w-2xl mx-auto flex-1 flex flex-col gap-5">
+    <!-- Main Container -->
+    <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
 
-        <!-- ======================================================= -->
-        <!-- SETUP & ROOM PASSKEY CARD                               -->
-        <!-- ======================================================= -->
-        <section id="setup-card" class="calm-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
-            <div class="flex flex-col gap-1">
-                <label for="room-code-input" class="text-sm font-semibold text-ink flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-4 h-4 text-rosewarm"></i>
-                    <span>രഹസ്യ റൂം കോഡ് (Secret Passkey)</span>
-                </label>
-                <p class="text-xs text-subink">നിങ്ങളും ഭാര്യയും മാത്രം അറിയുന്ന ഒരു രഹസ്യ കോഡ് നൽകുക അല്ലെങ്കിൽ പുതിയത് ഉണ്ടാക്കുക.</p>
+        <!-- =============================================================== -->
+        <!-- SCREEN 1: HOME SCREEN                                           -->
+        <!-- =============================================================== -->
+        <section id="home-screen" class="flex flex-col gap-4">
+
+            <!-- Call Mode Toggle Card (Voice Only vs Video + Voice) -->
+            <div class="clean-card rounded-3xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div id="mode-icon-box" class="w-9 h-9 rounded-xl bg-emerald/10 text-emerald flex items-center justify-center">
+                        <i id="mode-icon" data-lucide="phone" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-ink">Call Mode</p>
+                        <p id="mode-desc" class="text-[11px] text-muted">Start with Voice Only</p>
+                    </div>
+                </div>
+
+                <!-- Segmented Switch -->
+                <div class="inline-flex p-1 rounded-full bg-slate-100 border border-slate-200/70">
+                    <button
+                        type="button"
+                        id="btn-mode-voice"
+                        onclick="setPreferredMode('voice')"
+                        class="press-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-ink shadow-sm flex items-center gap-1.5"
+                    >
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald"></i>
+                        <span>Voice</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-mode-video"
+                        onclick="setPreferredMode('video')"
+                        class="press-btn px-3 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink flex items-center gap-1.5"
+                    >
+                        <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                        <span>Video</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- Room Code Input + Generate + Copy -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <div class="relative flex-1">
+            <!-- Option A: Create Room -->
+            <div class="clean-card rounded-3xl p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo">Option A</span>
+                        <h2 class="text-base font-extrabold text-ink">Create a Private Room</h2>
+                    </div>
+                    <i data-lucide="key-round" class="w-5 h-5 text-indigo/70"></i>
+                </div>
+
+                <!-- Idle Create Button -->
+                <div id="create-idle-box">
+                    <button
+                        type="button"
+                        id="create-room-btn"
+                        onclick="createRoom()"
+                        class="press-btn w-full py-3.5 px-5 rounded-2xl bg-indigo hover:bg-indigo/90 text-white font-bold text-sm shadow-md shadow-indigo/20 flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Create Room</span>
+                    </button>
+                </div>
+
+                <!-- Active PIN Display & Waiting Box -->
+                <div id="create-waiting-box" class="hidden flex-col items-center text-center gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[11px] font-semibold uppercase tracking-widest text-muted">Share this 4-digit PIN</span>
+
+                    <div class="flex items-center justify-center gap-3">
+                        <span id="generated-pin" class="font-mono text-4xl font-extrabold tracking-[0.2em] text-ink select-all">
+                            0000
+                        </span>
+                        <button
+                            type="button"
+                            onclick="copyPin()"
+                            title="Copy PIN"
+                            class="press-btn px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-ink text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                        >
+                            <i id="copy-icon" data-lucide="copy" class="w-3.5 h-3.5 text-indigo"></i>
+                            <span id="copy-label">Copy</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs font-medium text-indigo mt-1">
+                        <span class="w-2 h-2 rounded-full bg-indigo animate-ping"></span>
+                        <span id="waiting-status-text">Waiting for partner to join...</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="cancelCreatedRoom()"
+                        class="text-xs font-semibold text-muted hover:text-rose underline mt-1"
+                    >
+                        Cancel Room
+                    </button>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="flex items-center gap-3 px-4">
+                <div class="h-px flex-1 bg-slate-200"></div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-muted">or</span>
+                <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+
+            <!-- Option B: Join Room -->
+            <div class="clean-card rounded-3xl p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald">Option B</span>
+                        <h2 class="text-base font-extrabold text-ink">Join Partner's Room</h2>
+                    </div>
+                    <i data-lucide="phone-outgoing" class="w-5 h-5 text-emerald/80"></i>
+                </div>
+
+                <form onsubmit="joinRoom(event)" class="flex flex-col sm:flex-row gap-2.5">
                     <input
                         type="text"
-                        id="room-code-input"
+                        id="join-pin-input"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="4"
                         autocomplete="off"
-                        spellcheck="false"
-                        placeholder="ഉദാ: love-2026-home"
-                        class="w-full px-4 py-3 rounded-2xl bg-warmbg border border-warmborder focus:border-rosewarm focus:bg-white focus:outline-none text-sm font-semibold text-ink tracking-wide"
+                        placeholder="Enter 4-digit PIN"
+                        class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald focus:bg-white focus:outline-none font-mono text-center sm:text-left text-lg font-extrabold tracking-[0.2em] text-ink placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal"
                     />
-                </div>
-                <div class="flex gap-2">
                     <button
-                        type="button"
-                        onclick="generatePasskey()"
-                        class="tactile-btn flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"
+                        type="submit"
+                        id="call-now-btn"
+                        class="press-btn py-3.5 px-6 rounded-2xl bg-emerald hover:bg-emerald/90 text-white font-bold text-sm shadow-md shadow-emerald/20 flex items-center justify-center gap-2 shrink-0"
                     >
-                        <i data-lucide="sparkles" class="w-4 h-4 text-rosewarm"></i>
-                        <span>പുതിയ കോഡ്</span>
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>Call Now</span>
                     </button>
-                    <button
-                        type="button"
-                        onclick="copyPasskey()"
-                        title="കോഡ് പകർത്തുക"
-                        class="tactile-btn px-3.5 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink flex items-center justify-center"
-                    >
-                        <i data-lucide="copy" class="w-4 h-4 text-subink"></i>
-                    </button>
-                </div>
+                </form>
             </div>
 
-            <!-- Call Type Buttons: Voice Call & Video Call -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button
-                    type="button"
-                    id="start-voice-btn"
-                    onclick="startSession('voice')"
-                    class="tactile-btn py-3.5 px-5 rounded-2xl bg-sagemuted hover:bg-[#E1F6ED] border border-sage/30 text-sage font-bold text-sm flex items-center justify-center gap-2.5"
-                >
-                    <i data-lucide="phone-call" class="w-5 h-5"></i>
-                    <span>വോയ്സ് കോൾ തുടങ്ങുക</span>
-                </button>
-
-                <button
-                    type="button"
-                    id="start-video-btn"
-                    onclick="startSession('video')"
-                    class="tactile-btn py-3.5 px-5 rounded-2xl bg-rosewarm hover:bg-[#CF4953] text-white font-bold text-sm shadow-md shadow-rosewarm/20 flex items-center justify-center gap-2.5"
-                >
-                    <i data-lucide="video" class="w-5 h-5"></i>
-                    <span>വീഡിയോ കോൾ തുടങ്ങുക</span>
-                </button>
-            </div>
-
-            <!-- Helpful Privacy & WebRTC Note -->
-            <div class="rounded-2xl bg-warmbg border border-warmborder/80 p-4 flex items-start gap-3 text-xs text-subink leading-relaxed">
-                <i data-lucide="shield-check" class="w-5 h-5 text-sage shrink-0 mt-0.5"></i>
-                <div>
-                    <p class="font-semibold text-ink mb-0.5">എങ്ങനെ സുരക്ഷിതമായി പ്രവർത്തിക്കുന്നു?</p>
-                    <p>
-                        ഇത് <strong>WebRTC Peer-to-Peer</strong> സാങ്കേതികവിദ്യ ഉപയോഗിക്കുന്നു. നിങ്ങളുടെ ശബ്ദവും വീഡിയോയും നേരിട്ട് രണ്ടുപേരുടെ ബ്രൗസറുകൾക്കിടയിലാണ് കൈമാറുന്നത്; സെർവറുകളിൽ സ്റ്റോർ ചെയ്യുന്നില്ല. സിഗ്നലിംഗ് (കണക്റ്റ് ചെയ്യാൻ മാത്രം) ഉപയോഗിച്ച ശേഷം കണക്ഷൻ നേരിട്ടാകുന്നു. കോൾ കട്ട് ചെയ്യുമ്പോൾ ക്യാമറയും മൈക്കും ഉടൻ നിർത്തുകയും ചാറ്റുകൾ പൂർണ്ണമായും മായ്ക്കപ്പെടുകയും ചെയ്യും.
-                    </p>
-                </div>
-            </div>
         </section>
 
-        <!-- ======================================================= -->
-        <!-- ACTIVE CALL & EPHEMERAL LIVE CHAT STAGE                 -->
-        <!-- ======================================================= -->
-        <section id="call-stage" class="hidden flex-col gap-4">
+        <!-- =============================================================== -->
+        <!-- SCREEN 2: ACTIVE CALL SCREEN                                    -->
+        <!-- =============================================================== -->
+        <section id="call-screen" class="hidden flex-col gap-4">
 
-            <!-- Active Room Info Bar -->
-            <div class="calm-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sage animate-pulse shrink-0"></span>
-                    <span class="text-xs text-subink shrink-0">റൂം കോഡ്:</span>
-                    <span id="active-room-label" class="text-xs sm:text-sm font-bold text-ink truncate"></span>
+            <!-- Room & Timer Header Bar -->
+            <div class="clean-card rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-medium text-muted">Room PIN:</span>
+                    <span id="active-pin-badge" class="font-mono text-sm font-extrabold tracking-widest text-ink">----</span>
                 </div>
-                <span id="call-timer" class="font-mono text-xs font-semibold text-subink bg-warmbg px-2.5 py-1 rounded-full border border-warmborder">
+                <span id="call-timer" class="font-mono text-xs font-bold text-muted bg-slate-100 px-2.5 py-1 rounded-full">
                     00:00
                 </span>
             </div>
 
-            <!-- Video / Voice Media Stage -->
-            <div class="calm-card rounded-3xl p-3 sm:p-4 flex flex-col gap-3">
-                <div class="relative w-full aspect-video rounded-2xl bg-[#1D1A1B] overflow-hidden flex items-center justify-center">
-                    <!-- Remote Peer Video -->
+            <!-- Remote Video / Voice Stage -->
+            <div class="clean-card rounded-3xl p-3 flex flex-col gap-3">
+                <div class="relative w-full aspect-[4/3] sm:aspect-video rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
+
+                    <!-- Remote Video Feed -->
                     <video id="remote-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
-                    <!-- Voice / Waiting Placeholder -->
-                    <div id="media-placeholder" class="flex flex-col items-center justify-center text-center px-6 py-8 gap-3 text-white/85">
-                        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
-                            <i id="placeholder-icon" data-lucide="phone" class="w-8 h-8 text-white"></i>
+                    <!-- Voice-Only / Waiting Fallback Avatar -->
+                    <div id="voice-fallback" class="flex flex-col items-center justify-center text-center p-6 gap-3">
+                        <div class="relative flex items-center justify-center">
+                            <div class="absolute w-20 h-20 rounded-full bg-emerald/25 avatar-pulse"></div>
+                            <div class="relative w-16 h-16 rounded-full bg-slate-800 border border-slate-700 text-emerald flex items-center justify-center">
+                                <i id="fallback-icon" data-lucide="phone" class="w-7 h-7"></i>
+                            </div>
                         </div>
-                        <p id="placeholder-title" class="text-sm sm:text-base font-semibold">മറ്റേ ആൾ ചേരുന്നതിനായി കാത്തിരിക്കുന്നു...</p>
-                        <p id="placeholder-sub" class="text-xs text-white/60 max-w-sm">
-                            ഇതേ റൂം കോഡ് നൽകി രണ്ടാമത്തെ ഫോണിലും കോൾ തുടങ്ങുക.
-                        </p>
+                        <div>
+                            <p id="stage-title" class="text-sm font-bold text-white">Connecting...</p>
+                            <p id="stage-subtitle" class="text-xs text-slate-400 mt-0.5">Direct encrypted peer connection</p>
+                        </div>
                     </div>
 
-                    <!-- Local Self Preview (Picture-in-Picture) -->
-                    <div id="local-pip" class="hidden absolute bottom-3 right-3 w-24 sm:w-32 aspect-[3/4] sm:aspect-video rounded-xl overflow-hidden border-2 border-white/80 shadow-lg bg-black">
+                    <!-- Local PiP Camera Preview -->
+                    <div id="local-pip" class="hidden absolute bottom-3 right-3 w-24 sm:w-28 aspect-[3/4] sm:aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-lg bg-black">
                         <video id="local-video" autoplay playsinline muted class="w-full h-full object-cover mirror-video"></video>
                     </div>
 
-                    <!-- Hidden Audio Element for Voice Call Fallback/Playback -->
+                    <!-- Explicit Audio Element for Reliable iOS Safari & Android Chrome Playback -->
                     <audio id="remote-audio" autoplay playsinline class="hidden"></audio>
                 </div>
 
-                <!-- Call Controls: Mute, Camera, End Call -->
-                <div class="flex items-center justify-center gap-3 sm:gap-4 pt-1 pb-1">
+                <!-- Bottom Call Controls -->
+                <div class="flex items-center justify-center gap-2.5 sm:gap-3 pt-1">
                     <button
                         type="button"
-                        id="mute-btn"
+                        id="ctrl-mute-btn"
                         onclick="toggleMute()"
-                        class="tactile-btn px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center gap-2"
+                        class="press-btn flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                        <i id="mute-icon" data-lucide="mic" class="w-4 h-4 text-sage"></i>
-                        <span id="mute-label">മൈക്ക് ഓൺ</span>
+                        <i id="ctrl-mute-icon" data-lucide="mic" class="w-4 h-4 text-emerald"></i>
+                        <span id="ctrl-mute-text">Mute</span>
                     </button>
 
                     <button
                         type="button"
-                        id="camera-btn"
+                        id="ctrl-cam-btn"
                         onclick="toggleCamera()"
-                        class="tactile-btn px-4 py-3 rounded-2xl bg-warmbg hover:bg-[#F2ECE7] border border-warmborder text-ink text-xs sm:text-sm font-semibold flex items-center gap-2"
+                        class="press-btn flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                        <i id="camera-icon" data-lucide="video" class="w-4 h-4 text-ink"></i>
-                        <span id="camera-label">ക്യാമറ ഓൺ</span>
+                        <i id="ctrl-cam-icon" data-lucide="video-off" class="w-4 h-4 text-muted"></i>
+                        <span id="ctrl-cam-text">Camera Off</span>
                     </button>
 
                     <button
                         type="button"
-                        id="end-call-btn"
-                        onclick="endSession(true)"
-                        class="tactile-btn px-5 py-3 rounded-2xl bg-rosewarm hover:bg-[#CF4953] text-white text-xs sm:text-sm font-bold shadow-md shadow-rosewarm/20 flex items-center gap-2"
+                        onclick="endCall(true)"
+                        class="press-btn flex-[1.3] py-3 px-4 rounded-2xl bg-rose hover:bg-rose/90 text-white text-xs font-extrabold shadow-md shadow-rose/25 flex items-center justify-center gap-1.5"
                     >
                         <i data-lucide="phone-off" class="w-4 h-4"></i>
-                        <span>കോൾ കട്ട് ചെയ്യുക</span>
+                        <span>End Call</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Optional Quick Ephemeral Text Note (Cleared on Hangup) -->
-            <div class="calm-card rounded-3xl p-4 flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-ink flex items-center gap-1.5">
-                        <i data-lucide="message-circle" class="w-4 h-4 text-rosewarm"></i>
-                        <span>തത്സമയ ചെറിയ കുറിപ്പ് (കോൾ കഴിയുമ്പോൾ മാഞ്ഞുപോകും)</span>
+            <!-- Compact Collapsible Ephemeral "Live Note" Box -->
+            <div class="clean-card rounded-3xl p-4 flex flex-col gap-3">
+                <button
+                    type="button"
+                    onclick="toggleNoteDrawer()"
+                    class="w-full flex items-center justify-between text-left"
+                >
+                    <span class="text-xs font-bold text-ink flex items-center gap-1.5">
+                        <i data-lucide="message-square" class="w-4 h-4 text-indigo"></i>
+                        <span>Live Note</span>
+                        <span class="text-[11px] font-medium text-muted">(Wiped on hangup)</span>
                     </span>
-                    <span class="text-[11px] text-subink">സേവ് ചെയ്യില്ല</span>
-                </div>
+                    <i id="note-chevron" data-lucide="chevron-up" class="w-4 h-4 text-muted transition-transform"></i>
+                </button>
 
-                <!-- Live Messages List (In-memory only) -->
-                <div id="chat-messages" class="ephemeral-scroll min-h-[76px] max-h-36 overflow-y-auto rounded-2xl bg-warmbg border border-warmborder/70 p-3 flex flex-col gap-2 text-xs sm:text-sm">
-                    <p id="chat-empty" class="text-xs text-subink text-center my-auto py-2">
-                        സംസാരത്തിനിടയിൽ ചെറിയ സന്ദേശങ്ങൾ ഇവിടെ അയക്കാം.
-                    </p>
-                </div>
+                <div id="note-body" class="flex flex-col gap-2.5">
+                    <div id="note-list" class="note-scroll min-h-[68px] max-h-32 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200/70 p-3 flex flex-col gap-2 text-xs">
+                        <p id="note-empty" class="text-[11px] text-muted text-center my-auto py-2">
+                            Send a quick ephemeral note during the call...
+                        </p>
+                    </div>
 
-                <!-- Send Ephemeral Message Form -->
-                <form id="chat-form" onsubmit="sendEphemeralMessage(event)" class="flex items-center gap-2">
-                    <input
-                        type="text"
-                        id="chat-input"
-                        autocomplete="off"
-                        placeholder="ചെറിയൊരു കുറിപ്പ് എഴുതുക..."
-                        class="flex-1 px-3.5 py-2.5 rounded-2xl bg-warmbg border border-warmborder focus:border-rosewarm focus:bg-white focus:outline-none text-xs sm:text-sm text-ink"
-                    />
-                    <button
-                        type="submit"
-                        class="tactile-btn px-4 py-2.5 rounded-2xl bg-ink hover:bg-[#383234] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0"
-                    >
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>അയയ്ക്കുക</span>
-                    </button>
-                </form>
+                    <form onsubmit="sendLiveNote(event)" class="flex items-center gap-2">
+                        <input
+                            type="text"
+                            id="note-input"
+                            autocomplete="off"
+                            placeholder="Type a short note..."
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo focus:bg-white focus:outline-none text-xs text-ink"
+                        />
+                        <button
+                            type="submit"
+                            class="press-btn px-4 py-2.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shrink-0"
+                        >
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            <span>Send</span>
+                        </button>
+                    </form>
+                </div>
             </div>
+
         </section>
 
     </main>
 
-    <!-- Subtle Footer -->
-    <footer class="w-full max-w-2xl mx-auto mt-6 pt-3 border-t border-warmborder/70 text-center text-[11px] text-subink">
-        പൂർണ്ണമായും തത്സമയ കണക്ഷൻ • ബ്രൗസർ ഹിസ്റ്ററിയിലോ സ്റ്റോറേജിലോ ഡാറ്റ സൂക്ഷിക്കുന്നില്ല
+    <!-- Footer -->
+    <footer class="w-full max-w-md mx-auto mt-6 text-center text-[11px] text-muted">
+        End-to-end peer connection &bull; Nothing is ever stored
     </footer>
 
     <script>
         lucide.createIcons();
 
         // =========================================================================
-        // EPHEMERAL STATE (IN-MEMORY ONLY - NEVER PERSISTED TO STORAGE)
+        // EPHEMERAL RUNTIME STATE (IN-MEMORY ONLY — ZERO STORAGE USAGE)
         // =========================================================================
-        const ICE_SERVERS = {
-            iceServers: [
-                { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' }
-            ]
+        const PEER_CONFIG = {
+            debug: 1,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            }
         };
 
+        let peer = null;
+        let mediaConn = null;
+        let dataConn = null;
         let localStream = null;
         let remoteStream = null;
-        let peerConnection = null;
-        let dataChannel = null;
-        let signalingChannel = null;
 
-        let clientId = null;
-        let activeRoomCode = '';
-        let callMode = 'voice'; // 'voice' | 'video'
-        let isMicMuted = false;
-        let isCameraOff = false;
-        let isConnectedPeer = false;
+        let preferredMode = 'voice'; // 'voice' | 'video'
+        let activePin = '';
+        let isMuted = false;
+        let isCameraOn = false;
+        let isNoteOpen = true;
 
-        let callTimerInterval = null;
-        let callSeconds = 0;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
 
         // =========================================================================
         // UI & STATUS HELPERS
         // =========================================================================
-        function showNotice(msg) {
-            document.getElementById('notice-text').textContent = msg;
-            document.getElementById('notice-banner').classList.remove('hidden');
+        function showBanner(message) {
+            document.getElementById('banner-text').textContent = message;
+            document.getElementById('banner').classList.remove('hidden');
         }
 
-        function hideNotice() {
-            document.getElementById('notice-banner').classList.add('hidden');
+        function hideBanner() {
+            document.getElementById('banner').classList.add('hidden');
         }
 
-        function setStatus(state, label) {
-            const dot = document.getElementById('status-dot');
-            const text = document.getElementById('status-text');
+        function setGlobalStatus(state, label) {
+            const dot = document.getElementById('global-dot');
+            const text = document.getElementById('global-status');
             text.textContent = label;
 
             dot.className = 'w-2 h-2 rounded-full ';
-            if (state === 'connected') {
-                dot.className += 'bg-sage';
-            } else if (state === 'connecting') {
+            if (state === 'live') {
+                dot.className += 'bg-emerald';
+                text.className = 'text-emerald font-bold';
+            } else if (state === 'ringing') {
                 dot.className += 'bg-amber-500 animate-ping';
+                text.className = 'text-amber-600 font-semibold';
             } else {
-                dot.className += 'bg-gray-400';
+                dot.className += 'bg-slate-300';
+                text.className = 'text-muted font-semibold';
             }
         }
 
-        function generatePasskey() {
-            const words = ['nilavu', 'mazha', 'sneham', 'veedu', 'thanal', 'pookkalam', 'kadal', 'minnal'];
-            const w1 = words[Math.floor(Math.random() * words.length)];
-            const w2 = words[Math.floor(Math.random() * words.length)];
-            const pin = Math.floor(1000 + Math.random() * 9000);
-            const code = `${w1}-${w2}-${pin}`;
-            document.getElementById('room-code-input').value = code;
-            hideNotice();
-        }
+        function setPreferredMode(mode) {
+            preferredMode = mode;
+            const btnVoice = document.getElementById('btn-mode-voice');
+            const btnVideo = document.getElementById('btn-mode-video');
+            const modeIconBox = document.getElementById('mode-icon-box');
+            const modeIcon = document.getElementById('mode-icon');
+            const modeDesc = document.getElementById('mode-desc');
 
-        function copyPasskey() {
-            const input = document.getElementById('room-code-input');
-            const val = input.value.trim();
-            if (!val) {
-                showNotice('ആദ്യം ഒരു റൂം കോഡ് നൽകുക അല്ലെങ്കിൽ പുതിയ കോഡ് ഉണ്ടാക്കുക.');
-                return;
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(val).then(() => {
-                    showNotice('റൂം കോഡ് പകർത്തി. ഭാര്യയ്ക്ക് അയച്ചു കൊടുക്കുക.');
-                }).catch(() => fallbackCopy(val));
+            if (mode === 'voice') {
+                btnVoice.className = 'press-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-ink shadow-sm flex items-center gap-1.5';
+                btnVideo.className = 'press-btn px-3 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink flex items-center gap-1.5';
+                modeIconBox.className = 'w-9 h-9 rounded-xl bg-emerald/10 text-emerald flex items-center justify-center';
+                modeIcon.setAttribute('data-lucide', 'phone');
+                modeDesc.textContent = 'Start with Voice Only';
             } else {
-                fallbackCopy(val);
+                btnVideo.className = 'press-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white text-ink shadow-sm flex items-center gap-1.5';
+                btnVoice.className = 'press-btn px-3 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink flex items-center gap-1.5';
+                modeIconBox.className = 'w-9 h-9 rounded-xl bg-indigo/10 text-indigo flex items-center justify-center';
+                modeIcon.setAttribute('data-lucide', 'video');
+                modeDesc.textContent = 'Start with Video + Voice';
             }
-        }
-
-        function fallbackCopy(text) {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showNotice('റൂം കോഡ് പകർത്തി.');
-            } catch (_) {}
-            document.body.removeChild(temp);
-        }
-
-        // =========================================================================
-        // START & END SESSION (IMMEDIATE CLEANUP ON HANGUP)
-        // =========================================================================
-        async function startSession(mode) {
-            hideNotice();
-            const code = document.getElementById('room-code-input').value.trim();
-            if (!code) {
-                showNotice('കോൾ തുടങ്ങുന്നതിന് മുൻപ് ഒരു രഹസ്യ റൂം കോഡ് നൽകുക.');
-                return;
-            }
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showNotice('ഈ ബ്രൗസറിൽ മൈക്രോഫോൺ / ക്യാമറ സൗകര്യം ലഭ്യമല്ല.');
-                return;
-            }
-
-            // Ensure any stale state is cleaned first
-            endSession(false);
-
-            callMode = mode;
-            activeRoomCode = code;
-            clientId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-            isMicMuted = false;
-            isCameraOff = mode === 'voice';
-            isConnectedPeer = false;
-
-            setStatus('connecting', 'കണക്റ്റ് ചെയ്യുന്നു...');
-
-            try {
-                const constraints = {
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
-                    },
-                    video: mode === 'video' ? {
-                        facingMode: 'user',
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
-                    } : false
-                };
-
-                localStream = await navigator.mediaDevices.getUserMedia(constraints);
-            } catch (err) {
-                console.error('Media access error:', err);
-                setStatus('idle', 'തയ്യാർ');
-                showNotice('മൈക്രോഫോൺ അല്ലെങ്കിൽ ക്യാമറ അനുമതി ലഭിച്ചില്ല. അനുമതി നൽകി വീണ്ടും ശ്രമിക്കുക.');
-                return;
-            }
-
-            // Switch UI to active call stage
-            document.getElementById('setup-card').classList.add('hidden');
-            document.getElementById('call-stage').classList.remove('hidden');
-            document.getElementById('call-stage').classList.add('flex');
-            document.getElementById('active-room-label').textContent = activeRoomCode;
-
-            setupMediaStageUI();
-            updateControlButtonsUI();
-            startCallTimer();
-
-            // Setup WebRTC PeerConnection & Signaling
-            initPeerConnection();
-            initSignaling(activeRoomCode);
-        }
-
-        function setupMediaStageUI() {
-            const localVideo = document.getElementById('local-video');
-            const localPip = document.getElementById('local-pip');
-            const placeholder = document.getElementById('media-placeholder');
-            const pIcon = document.getElementById('placeholder-icon');
-            const pTitle = document.getElementById('placeholder-title');
-
-            if (callMode === 'video' && localStream) {
-                localVideo.srcObject = localStream;
-                localPip.classList.remove('hidden');
-                pIcon.setAttribute('data-lucide', 'video');
-                pTitle.textContent = 'മറ്റേ ആൾ വീഡിയോ കോളിൽ ചേരുന്നതിനായി കാത്തിരിക്കുന്നു...';
-            } else {
-                localVideo.srcObject = null;
-                localPip.classList.add('hidden');
-                pIcon.setAttribute('data-lucide', 'phone');
-                pTitle.textContent = 'വോയ്സ് കോൾ സജീവമാണ് • മറ്റേ ആൾക്കായി കാത്തിരിക്കുന്നു...';
-            }
-            placeholder.classList.remove('hidden');
             lucide.createIcons();
         }
 
-        // Immediately stops all tracks, closes PeerConnection, clears chat & resets UI
-        function endSession(showEndedNotice) {
-            stopCallTimer();
+        // =========================================================================
+        // MEDIA STREAM ACQUISITION (GRACEFUL PERMISSIONS)
+        // =========================================================================
+        async function acquireLocalMedia(withVideo) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('Camera and microphone are not supported in this browser.');
+            }
 
-            // Notify peer before closing signaling
-            if (signalingChannel && activeRoomCode) {
+            const constraints = {
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                },
+                video: withVideo ? {
+                    facingMode: 'user',
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                } : false
+            };
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                return stream;
+            } catch (err) {
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    throw new Error('Microphone/Camera permission was denied. Please allow access in browser settings.');
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    throw new Error('No microphone or camera found on this device.');
+                } else {
+                    throw new Error('Could not access microphone or camera. Please check device permissions.');
+                }
+            }
+        }
+
+        // =========================================================================
+        // OPTION A: CREATE ROOM (HOST)
+        // =========================================================================
+        async function createRoom() {
+            hideBanner();
+            cleanupAll(false);
+
+            const createBtn = document.getElementById('create-room-btn');
+            createBtn.disabled = true;
+            createBtn.classList.add('opacity-60');
+
+            try {
+                localStream = await acquireLocalMedia(preferredMode === 'video');
+            } catch (err) {
+                createBtn.disabled = false;
+                createBtn.classList.remove('opacity-60');
+                showBanner(err.message);
+                return;
+            }
+
+            isMuted = false;
+            isCameraOn = preferredMode === 'video';
+
+            // Generate 4-digit PIN (1000 - 9999)
+            const pin = String(Math.floor(1000 + Math.random() * 9000));
+            activePin = pin;
+            const peerId = `pcall-${pin}`;
+
+            setGlobalStatus('ringing', 'Waiting...');
+
+            try {
+                peer = new Peer(peerId, PEER_CONFIG);
+            } catch (err) {
+                cleanupAll(false);
+                showBanner('Failed to initialize peer network. Please check your internet connection.');
+                return;
+            }
+
+            peer.on('open', () => {
+                document.getElementById('create-idle-box').classList.add('hidden');
+                document.getElementById('create-waiting-box').classList.remove('hidden');
+                document.getElementById('create-waiting-box').classList.add('flex');
+                document.getElementById('generated-pin').textContent = pin;
+                document.getElementById('waiting-status-text').textContent = 'Waiting for partner to join...';
+            });
+
+            // Incoming DataConnection for Live Notes
+            peer.on('connection', (conn) => {
+                setupDataConnection(conn);
+            });
+
+            // Incoming MediaConnection (Voice/Video call from partner)
+            peer.on('call', (incomingCall) => {
+                mediaConn = incomingCall;
+                enterCallScreen(pin);
+                setGlobalStatus('ringing', 'Connecting...');
+                document.getElementById('stage-title').textContent = 'Connecting...';
+
+                incomingCall.answer(localStream);
+                bindMediaConnection(incomingCall);
+            });
+
+            peer.on('error', (err) => {
+                console.error('Peer error:', err);
+                if (err.type === 'unavailable-id') {
+                    // Retry automatically with a fresh PIN if collision occurs
+                    createRoom();
+                } else {
+                    cleanupAll(false);
+                    showBanner('Connection error (' + err.type + '). Please try again.');
+                }
+            });
+        }
+
+        function cancelCreatedRoom() {
+            cleanupAll(false);
+        }
+
+        function copyPin() {
+            const pin = document.getElementById('generated-pin').textContent.trim();
+            if (!pin || pin === '0000') return;
+
+            const markCopied = () => {
+                const label = document.getElementById('copy-label');
+                const icon = document.getElementById('copy-icon');
+                label.textContent = 'Copied';
+                icon.setAttribute('data-lucide', 'check');
+                lucide.createIcons();
+                setTimeout(() => {
+                    label.textContent = 'Copy';
+                    icon.setAttribute('data-lucide', 'copy');
+                    lucide.createIcons();
+                }, 1800);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(pin).then(markCopied).catch(() => fallbackCopy(pin, markCopied));
+            } else {
+                fallbackCopy(pin, markCopied);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onDone) onDone();
+            } catch (_) {}
+            document.body.removeChild(ta);
+        }
+
+        // =========================================================================
+        // OPTION B: JOIN ROOM (CALLER)
+        // =========================================================================
+        async function joinRoom(event) {
+            event.preventDefault();
+            hideBanner();
+
+            const rawPin = document.getElementById('join-pin-input').value.trim();
+            if (!/^\d{4}$/.test(rawPin)) {
+                showBanner('Please enter a valid 4-digit room PIN.');
+                return;
+            }
+
+            cleanupAll(false);
+
+            const callBtn = document.getElementById('call-now-btn');
+            callBtn.disabled = true;
+            callBtn.classList.add('opacity-60');
+
+            try {
+                localStream = await acquireLocalMedia(preferredMode === 'video');
+            } catch (err) {
+                callBtn.disabled = false;
+                callBtn.classList.remove('opacity-60');
+                showBanner(err.message);
+                return;
+            }
+
+            isMuted = false;
+            isCameraOn = preferredMode === 'video';
+            activePin = rawPin;
+            const targetPeerId = `pcall-${rawPin}`;
+
+            setGlobalStatus('ringing', 'Connecting...');
+            enterCallScreen(rawPin);
+            document.getElementById('stage-title').textContent = 'Connecting...';
+
+            try {
+                peer = new Peer(PEER_CONFIG);
+            } catch (err) {
+                cleanupAll(false);
+                showBanner('Could not connect to peer service. Check your internet connection.');
+                return;
+            }
+
+            peer.on('open', () => {
+                // 1. Open ephemeral DataConnection for Live Notes
+                const conn = peer.connect(targetPeerId, { reliable: true });
+                setupDataConnection(conn);
+
+                // 2. Initiate WebRTC Media Call
+                const outgoingCall = peer.call(targetPeerId, localStream);
+                if (!outgoingCall) {
+                    cleanupAll(false);
+                    showBanner('Room PIN not found. Please verify the 4-digit PIN.');
+                    return;
+                }
+                mediaConn = outgoingCall;
+                bindMediaConnection(outgoingCall);
+            });
+
+            peer.on('error', (err) => {
+                console.error('Caller Peer error:', err);
+                cleanupAll(false);
+                if (err.type === 'peer-unavailable') {
+                    showBanner('Room PIN not found or partner is not waiting yet.');
+                } else {
+                    showBanner('Unable to connect (' + err.type + '). Please try again.');
+                }
+            });
+        }
+
+        // =========================================================================
+        // MEDIA & DATA CONNECTION BINDINGS
+        // =========================================================================
+        function bindMediaConnection(call) {
+            call.on('stream', (incomingRemoteStream) => {
+                remoteStream = incomingRemoteStream;
+
+                // Explicit <audio> playback ensures reliable sound on iOS Safari & Android Chrome
+                const remoteAudio = document.getElementById('remote-audio');
+                remoteAudio.srcObject = incomingRemoteStream;
+                remoteAudio.play().catch(() => {});
+
+                const remoteVideo = document.getElementById('remote-video');
+                const hasLiveVideo = incomingRemoteStream.getVideoTracks().some((t) => t.readyState === 'live');
+
+                if (hasLiveVideo) {
+                    remoteVideo.srcObject = incomingRemoteStream;
+                    remoteVideo.classList.remove('hidden');
+                    document.getElementById('voice-fallback').classList.add('hidden');
+                } else {
+                    remoteVideo.classList.add('hidden');
+                    document.getElementById('voice-fallback').classList.remove('hidden');
+                    document.getElementById('stage-title').textContent = 'Voice Call Active';
+                    document.getElementById('stage-subtitle').textContent = 'Connected directly with partner';
+                }
+
+                // Listen for dynamic video track additions/removals
+                incomingRemoteStream.onaddtrack = () => {
+                    if (incomingRemoteStream.getVideoTracks().length > 0) {
+                        remoteVideo.srcObject = incomingRemoteStream;
+                        remoteVideo.classList.remove('hidden');
+                        document.getElementById('voice-fallback').classList.add('hidden');
+                    }
+                };
+
+                setGlobalStatus('live', 'Connected • Live');
+            });
+
+            call.on('close', () => {
+                endCall(true, 'Partner ended the call.');
+            });
+
+            call.on('error', (err) => {
+                console.error('Media call error:', err);
+                endCall(true, 'Call disconnected.');
+            });
+        }
+
+        function setupDataConnection(conn) {
+            dataConn = conn;
+
+            conn.on('open', () => {
+                setGlobalStatus('live', 'Connected • Live');
+            });
+
+            conn.on('data', (payload) => {
+                if (!payload || typeof payload !== 'object') return;
+
+                if (payload.type === 'note' && typeof payload.text === 'string') {
+                    appendLiveNote(payload.text, 'partner');
+                } else if (payload.type === 'video-state') {
+                    const remoteVideo = document.getElementById('remote-video');
+                    const fallback = document.getElementById('voice-fallback');
+                    if (payload.enabled && remoteStream && remoteStream.getVideoTracks().length > 0) {
+                        remoteVideo.srcObject = remoteStream;
+                        remoteVideo.classList.remove('hidden');
+                        fallback.classList.add('hidden');
+                    } else {
+                        remoteVideo.classList.add('hidden');
+                        fallback.classList.remove('hidden');
+                        document.getElementById('stage-title').textContent = 'Voice Call Active';
+                        document.getElementById('stage-subtitle').textContent = 'Partner camera is off';
+                    }
+                } else if (payload.type === 'hangup') {
+                    endCall(true, 'Partner ended the call.');
+                }
+            });
+
+            conn.on('close', () => {
+                if (activePin) {
+                    endCall(true, 'Partner disconnected.');
+                }
+            });
+        }
+
+        // =========================================================================
+        // ACTIVE CALL UI & CONTROLS
+        // =========================================================================
+        function enterCallScreen(pin) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('call-screen').classList.remove('hidden');
+            document.getElementById('call-screen').classList.add('flex');
+            document.getElementById('active-pin-badge').textContent = pin;
+
+            const localVideo = document.getElementById('local-video');
+            const localPip = document.getElementById('local-pip');
+
+            if (isCameraOn && localStream && localStream.getVideoTracks().length > 0) {
+                localVideo.srcObject = localStream;
+                localPip.classList.remove('hidden');
+            } else {
+                localVideo.srcObject = null;
+                localPip.classList.add('hidden');
+            }
+
+            updateCallControlButtons();
+            startTimer();
+        }
+
+        function toggleMute() {
+            if (!localStream) return;
+            isMuted = !isMuted;
+            localStream.getAudioTracks().forEach((track) => {
+                track.enabled = !isMuted;
+            });
+            updateCallControlButtons();
+        }
+
+        async function toggleCamera() {
+            if (!localStream) return;
+
+            const videoTracks = localStream.getVideoTracks();
+
+            // If started in Voice-only mode, dynamically acquire video track and attach to PeerConnection
+            if (videoTracks.length === 0 && !isCameraOn) {
                 try {
-                    signalingChannel.postMessage({
-                        type: 'bye',
-                        sender: clientId,
-                        room: activeRoomCode
+                    const camStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
                     });
-                } catch (_) {}
+                    const newTrack = camStream.getVideoTracks()[0];
+                    localStream.addTrack(newTrack);
+
+                    if (mediaConn && mediaConn.peerConnection) {
+                        const senders = mediaConn.peerConnection.getSenders();
+                        const videoSender = senders.find((s) => s.track && s.track.kind === 'video');
+                        if (videoSender) {
+                            await videoSender.replaceTrack(newTrack);
+                        } else {
+                            mediaConn.peerConnection.addTrack(newTrack, localStream);
+                        }
+                    }
+
+                    document.getElementById('local-video').srcObject = localStream;
+                    document.getElementById('local-pip').classList.remove('hidden');
+                    isCameraOn = true;
+                    notifyVideoState(true);
+                } catch (_) {
+                    showBanner('Camera access denied or unavailable.');
+                }
+                updateCallControlButtons();
+                return;
             }
 
-            if (dataChannel) {
-                try { dataChannel.close(); } catch (_) {}
-                dataChannel = null;
-            }
+            isCameraOn = !isCameraOn;
+            videoTracks.forEach((track) => {
+                track.enabled = isCameraOn;
+            });
 
-            if (peerConnection) {
+            document.getElementById('local-pip').classList.toggle('hidden', !isCameraOn);
+            notifyVideoState(isCameraOn);
+            updateCallControlButtons();
+        }
+
+        function notifyVideoState(enabled) {
+            if (dataConn && dataConn.open) {
                 try {
-                    peerConnection.ontrack = null;
-                    peerConnection.onicecandidate = null;
-                    peerConnection.onconnectionstatechange = null;
-                    peerConnection.ondatachannel = null;
-                    peerConnection.close();
+                    dataConn.send({ type: 'video-state', enabled });
                 } catch (_) {}
-                peerConnection = null;
+            }
+        }
+
+        function updateCallControlButtons() {
+            const muteBtn = document.getElementById('ctrl-mute-btn');
+            const muteIcon = document.getElementById('ctrl-mute-icon');
+            const muteText = document.getElementById('ctrl-mute-text');
+
+            if (isMuted) {
+                muteBtn.className = 'press-btn flex-1 py-3 px-3 rounded-2xl bg-rose/10 border border-rose/25 text-rose text-xs font-bold flex items-center justify-center gap-1.5';
+                muteIcon.setAttribute('data-lucide', 'mic-off');
+                muteIcon.className = 'w-4 h-4 text-rose';
+                muteText.textContent = 'Unmute';
+            } else {
+                muteBtn.className = 'press-btn flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+                muteIcon.setAttribute('data-lucide', 'mic');
+                muteIcon.className = 'w-4 h-4 text-emerald';
+                muteText.textContent = 'Mute';
             }
 
-            if (signalingChannel) {
-                try { signalingChannel.close(); } catch (_) {}
-                signalingChannel = null;
+            const camBtn = document.getElementById('ctrl-cam-btn');
+            const camIcon = document.getElementById('ctrl-cam-icon');
+            const camText = document.getElementById('ctrl-cam-text');
+
+            if (isCameraOn) {
+                camBtn.className = 'press-btn flex-1 py-3 px-3 rounded-2xl bg-indigo/10 border border-indigo/25 text-indigo text-xs font-bold flex items-center justify-center gap-1.5';
+                camIcon.setAttribute('data-lucide', 'video');
+                camIcon.className = 'w-4 h-4 text-indigo';
+                camText.textContent = 'Camera On';
+            } else {
+                camBtn.className = 'press-btn flex-1 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+                camIcon.setAttribute('data-lucide', 'video-off');
+                camIcon.className = 'w-4 h-4 text-muted';
+                camText.textContent = 'Camera Off';
             }
 
-            // Immediately stop every audio & video track so camera/mic LED turns off right away
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // EPHEMERAL LIVE NOTES (IN-MEMORY ONLY — WIPED ON HANGUP)
+        // =========================================================================
+        function toggleNoteDrawer() {
+            isNoteOpen = !isNoteOpen;
+            document.getElementById('note-body').classList.toggle('hidden', !isNoteOpen);
+            document.getElementById('note-chevron').style.transform = isNoteOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function sendLiveNote(event) {
+            event.preventDefault();
+            const input = document.getElementById('note-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendLiveNote(text, 'me');
+            input.value = '';
+
+            if (dataConn && dataConn.open) {
+                try {
+                    dataConn.send({ type: 'note', text });
+                } catch (_) {}
+            }
+        }
+
+        function appendLiveNote(text, author) {
+            const list = document.getElementById('note-list');
+            const empty = document.getElementById('note-empty');
+            if (empty) empty.remove();
+
+            const item = document.createElement('div');
+            item.className = author === 'me'
+                ? 'self-end max-w-[82%] px-3 py-1.5 rounded-2xl rounded-br-sm bg-indigo text-white text-xs font-medium break-words'
+                : 'self-start max-w-[82%] px-3 py-1.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-ink text-xs font-medium break-words';
+            item.textContent = text;
+            list.appendChild(item);
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function wipeLiveNotes() {
+            const input = document.getElementById('note-input');
+            const list = document.getElementById('note-list');
+            if (input) input.value = '';
+            if (list) {
+                list.innerHTML = '<p id="note-empty" class="text-[11px] text-muted text-center my-auto py-2">Send a quick ephemeral note during the call...</p>';
+            }
+        }
+
+        // =========================================================================
+        // STRICT EPHEMERAL CLEANUP & HANGUP
+        // =========================================================================
+        function endCall(notifyUser, customMessage) {
+            if (dataConn && dataConn.open) {
+                try {
+                    dataConn.send({ type: 'hangup' });
+                } catch (_) {}
+            }
+            cleanupAll(notifyUser, customMessage);
+        }
+
+        function cleanupAll(notifyUser, customMessage) {
+            stopTimer();
+
+            if (dataConn) {
+                try { dataConn.close(); } catch (_) {}
+                dataConn = null;
+            }
+
+            if (mediaConn) {
+                try { mediaConn.close(); } catch (_) {}
+                mediaConn = null;
+            }
+
+            if (peer) {
+                try { peer.destroy(); } catch (_) {}
+                peer = null;
+            }
+
+            // Immediately stop all audio and video tracks
             if (localStream) {
                 localStream.getTracks().forEach((track) => {
                     track.stop();
@@ -550,6 +1007,7 @@
                 remoteStream = null;
             }
 
+            // Detach media elements
             const localVideo = document.getElementById('local-video');
             const remoteVideo = document.getElementById('remote-video');
             const remoteAudio = document.getElementById('remote-audio');
@@ -559,319 +1017,68 @@
             remoteVideo.classList.add('hidden');
             remoteAudio.srcObject = null;
 
-            // Clear ephemeral chat messages from memory & DOM immediately
-            clearEphemeralChat();
+            // Wipe ephemeral notes
+            wipeLiveNotes();
 
-            activeRoomCode = '';
-            clientId = null;
-            isConnectedPeer = false;
-            isMicMuted = false;
-            isCameraOff = false;
+            activePin = '';
+            isMuted = false;
+            isCameraOn = false;
 
-            document.getElementById('call-stage').classList.add('hidden');
-            document.getElementById('call-stage').classList.remove('flex');
-            document.getElementById('setup-card').classList.remove('hidden');
+            // Reset Home Screen buttons & inputs
+            const createBtn = document.getElementById('create-room-btn');
+            createBtn.disabled = false;
+            createBtn.classList.remove('opacity-60');
 
-            setStatus('idle', 'തയ്യാർ');
+            const callBtn = document.getElementById('call-now-btn');
+            callBtn.disabled = false;
+            callBtn.classList.remove('opacity-60');
 
-            if (showEndedNotice) {
-                showNotice('കോൾ അവസാനിപ്പിച്ചു. എല്ലാ മീഡിയയും ചാറ്റുകളും പൂർണ്ണമായും നീക്കം ചെയ്തു.');
+            document.getElementById('create-idle-box').classList.remove('hidden');
+            document.getElementById('create-waiting-box').classList.add('hidden');
+            document.getElementById('create-waiting-box').classList.remove('flex');
+            document.getElementById('generated-pin').textContent = '0000';
+
+            document.getElementById('call-screen').classList.add('hidden');
+            document.getElementById('call-screen').classList.remove('flex');
+            document.getElementById('home-screen').classList.remove('hidden');
+
+            setGlobalStatus('idle', 'Ready');
+
+            if (notifyUser) {
+                showBanner(customMessage || 'Call ended. All media and notes have been wiped.');
             }
         }
 
         // =========================================================================
-        // WEBRTC PEER CONNECTION & SIGNALING
+        // CALL TIMER & UNLOAD SAFETY
         // =========================================================================
-        function initPeerConnection() {
-            peerConnection = new RTCPeerConnection(ICE_SERVERS);
-            remoteStream = new MediaStream();
-
-            const remoteAudio = document.getElementById('remote-audio');
-            remoteAudio.srcObject = remoteStream;
-
-            // Add local audio & video tracks
-            if (localStream) {
-                localStream.getTracks().forEach((track) => {
-                    peerConnection.addTrack(track, localStream);
-                });
-            }
-
-            // Create ephemeral data channel for live notes
-            dataChannel = peerConnection.createDataChannel('ephemeral-chat', { ordered: true });
-            bindDataChannel(dataChannel);
-
-            peerConnection.ondatachannel = (event) => {
-                bindDataChannel(event.channel);
-            };
-
-            // Receive remote tracks
-            peerConnection.ontrack = (event) => {
-                event.streams[0].getTracks().forEach((track) => {
-                    remoteStream.addTrack(track);
-                });
-
-                const remoteVideo = document.getElementById('remote-video');
-                const placeholder = document.getElementById('media-placeholder');
-
-                if (event.track.kind === 'video') {
-                    remoteVideo.srcObject = remoteStream;
-                    remoteVideo.classList.remove('hidden');
-                    placeholder.classList.add('hidden');
-                } else if (event.track.kind === 'audio') {
-                    remoteAudio.srcObject = remoteStream;
-                    if (callMode === 'voice') {
-                        document.getElementById('placeholder-title').textContent = 'വോയ്സ് കോൾ ബന്ധിപ്പിച്ചിരിക്കുന്നു';
-                        document.getElementById('placeholder-sub').textContent = 'നിങ്ങൾക്ക് ഇപ്പോൾ നേരിട്ട് സംസാരിക്കാം.';
-                    }
-                }
-            };
-
-            peerConnection.onicecandidate = (event) => {
-                if (event.candidate && signalingChannel) {
-                    signalingChannel.postMessage({
-                        type: 'ice-candidate',
-                        sender: clientId,
-                        room: activeRoomCode,
-                        candidate: event.candidate
-                    });
-                }
-            };
-
-            peerConnection.onconnectionstatechange = () => {
-                if (!peerConnection) return;
-                const state = peerConnection.connectionState;
-                if (state === 'connected') {
-                    isConnectedPeer = true;
-                    setStatus('connected', 'നേരിട്ട് ബന്ധിപ്പിച്ചു');
-                } else if (state === 'disconnected' || state === 'failed' || state === 'closed') {
-                    isConnectedPeer = false;
-                    if (activeRoomCode) {
-                        setStatus('connecting', 'കണക്ഷൻ പരിശോധിക്കുന്നു...');
-                    }
-                }
-            };
-        }
-
-        function initSignaling(roomCode) {
-            // Scoped strictly to the secret room passkey
-            const channelName = `private-couple-webrtc-${encodeURIComponent(roomCode)}`;
-            signalingChannel = new BroadcastChannel(channelName);
-
-            signalingChannel.onmessage = async (event) => {
-                const msg = event.data;
-                if (!msg || msg.sender === clientId || msg.room !== activeRoomCode) return;
-
-                try {
-                    if (msg.type === 'join') {
-                        // Create offer to connect peer-to-peer
-                        const offer = await peerConnection.createOffer();
-                        await peerConnection.setLocalDescription(offer);
-                        signalingChannel.postMessage({
-                            type: 'offer',
-                            sender: clientId,
-                            room: activeRoomCode,
-                            sdp: peerConnection.localDescription
-                        });
-                    } else if (msg.type === 'offer') {
-                        await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-                        const answer = await peerConnection.createAnswer();
-                        await peerConnection.setLocalDescription(answer);
-                        signalingChannel.postMessage({
-                            type: 'answer',
-                            sender: clientId,
-                            room: activeRoomCode,
-                            sdp: peerConnection.localDescription
-                        });
-                    } else if (msg.type === 'answer') {
-                        if (peerConnection.signalingState !== 'stable') {
-                            await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-                        }
-                    } else if (msg.type === 'ice-candidate') {
-                        if (msg.candidate) {
-                            await peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
-                        }
-                    } else if (msg.type === 'bye') {
-                        showNotice('മറ്റേ ആൾ കോൾ കട്ട് ചെയ്തു.');
-                        endSession(false);
-                    }
-                } catch (err) {
-                    console.error('Signaling error:', err);
-                }
-            };
-
-            // Announce presence in the room
-            signalingChannel.postMessage({
-                type: 'join',
-                sender: clientId,
-                room: activeRoomCode
-            });
-        }
-
-        // =========================================================================
-        // CALL CONTROLS (MUTE / CAMERA)
-        // =========================================================================
-        function toggleMute() {
-            if (!localStream) return;
-            isMicMuted = !isMicMuted;
-            localStream.getAudioTracks().forEach((track) => {
-                track.enabled = !isMicMuted;
-            });
-            updateControlButtonsUI();
-        }
-
-        async function toggleCamera() {
-            if (!localStream) return;
-
-            const videoTracks = localStream.getVideoTracks();
-            if (videoTracks.length === 0 && isCameraOff) {
-                // If started in voice mode, allow turning camera on dynamically
-                try {
-                    const camStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
-                    });
-                    const newVideoTrack = camStream.getVideoTracks()[0];
-                    localStream.addTrack(newVideoTrack);
-                    if (peerConnection) {
-                        peerConnection.addTrack(newVideoTrack, localStream);
-                    }
-                    document.getElementById('local-video').srcObject = localStream;
-                    document.getElementById('local-pip').classList.remove('hidden');
-                    isCameraOff = false;
-                } catch (_) {
-                    showNotice('ക്യാമറ ഓൺ ചെയ്യാൻ കഴിഞ്ഞില്ല.');
-                }
-                updateControlButtonsUI();
-                return;
-            }
-
-            isCameraOff = !isCameraOff;
-            videoTracks.forEach((track) => {
-                track.enabled = !isCameraOff;
-            });
-            document.getElementById('local-pip').classList.toggle('hidden', isCameraOff);
-            updateControlButtonsUI();
-        }
-
-        function updateControlButtonsUI() {
-            const muteIcon = document.getElementById('mute-icon');
-            const muteLabel = document.getElementById('mute-label');
-            const cameraIcon = document.getElementById('camera-icon');
-            const cameraLabel = document.getElementById('camera-label');
-
-            if (isMicMuted) {
-                muteIcon.setAttribute('data-lucide', 'mic-off');
-                muteIcon.className = 'w-4 h-4 text-rosewarm';
-                muteLabel.textContent = 'മൈക്ക് ഓഫ്';
-            } else {
-                muteIcon.setAttribute('data-lucide', 'mic');
-                muteIcon.className = 'w-4 h-4 text-sage';
-                muteLabel.textContent = 'മൈക്ക് ഓൺ';
-            }
-
-            if (isCameraOff) {
-                cameraIcon.setAttribute('data-lucide', 'video-off');
-                cameraIcon.className = 'w-4 h-4 text-rosewarm';
-                cameraLabel.textContent = 'ക്യാമറ ഓഫ്';
-            } else {
-                cameraIcon.setAttribute('data-lucide', 'video');
-                cameraIcon.className = 'w-4 h-4 text-ink';
-                cameraLabel.textContent = 'ക്യാമറ ഓൺ';
-            }
-
-            lucide.createIcons();
-        }
-
-        // =========================================================================
-        // EPHEMERAL LIVE TEXT NOTES (NEVER STORED)
-        // =========================================================================
-        function bindDataChannel(channel) {
-            channel.onmessage = (event) => {
-                try {
-                    const payload = JSON.parse(event.data);
-                    if (payload && payload.kind === 'note' && typeof payload.text === 'string') {
-                        appendChatBubble(payload.text, 'peer');
-                    }
-                } catch (_) {}
-            };
-        }
-
-        function sendEphemeralMessage(event) {
-            event.preventDefault();
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-
-            appendChatBubble(text, 'self');
-            input.value = '';
-
-            const packet = JSON.stringify({ kind: 'note', text });
-
-            if (dataChannel && dataChannel.readyState === 'open') {
-                dataChannel.send(packet);
-            } else if (signalingChannel && activeRoomCode) {
-                signalingChannel.postMessage({
-                    type: 'ephemeral-note',
-                    sender: clientId,
-                    room: activeRoomCode,
-                    text
-                });
-            }
-        }
-
-        function appendChatBubble(text, sender) {
-            const list = document.getElementById('chat-messages');
-            const emptyMsg = document.getElementById('chat-empty');
-            if (emptyMsg) emptyMsg.remove();
-
-            const bubble = document.createElement('div');
-            bubble.className = sender === 'self'
-                ? 'self-end max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-rosewarm text-white text-xs sm:text-sm'
-                : 'self-start max-w-[82%] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white border border-warmborder text-ink text-xs sm:text-sm';
-            bubble.textContent = text;
-            list.appendChild(bubble);
-            list.scrollTop = list.scrollHeight;
-        }
-
-        function clearEphemeralChat() {
-            const list = document.getElementById('chat-messages');
-            const input = document.getElementById('chat-input');
-            if (input) input.value = '';
-            if (list) {
-                list.innerHTML = '<p id="chat-empty" class="text-xs text-subink text-center my-auto py-2">സംസാരത്തിനിടയിൽ ചെറിയ സന്ദേശങ്ങൾ ഇവിടെ അയക്കാം.</p>';
-            }
-        }
-
-        // =========================================================================
-        // CALL TIMER & PAGE UNLOAD CLEANUP
-        // =========================================================================
-        function startCallTimer() {
-            stopCallTimer();
-            callSeconds = 0;
-            updateTimerLabel();
-            callTimerInterval = setInterval(() => {
-                callSeconds++;
-                updateTimerLabel();
+        function startTimer() {
+            stopTimer();
+            elapsedSeconds = 0;
+            renderTimer();
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                renderTimer();
             }, 1000);
         }
 
-        function stopCallTimer() {
-            if (callTimerInterval) {
-                clearInterval(callTimerInterval);
-                callTimerInterval = null;
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
             }
-            callSeconds = 0;
-            updateTimerLabel();
+            elapsedSeconds = 0;
+            renderTimer();
         }
 
-        function updateTimerLabel() {
-            const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-            const secs = String(callSeconds % 60).padStart(2, '0');
+        function renderTimer() {
+            const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(elapsedSeconds % 60).padStart(2, '0');
             document.getElementById('call-timer').textContent = `${mins}:${secs}`;
         }
 
-        // Clean up immediately when closing or leaving the page
         window.addEventListener('beforeunload', () => {
-            endSession(false);
+            cleanupAll(false);
         });
     </script>
 </body>
